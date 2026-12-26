@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>LLM QA Evaluation Harness — Live Interactive Playground</title>
+<title>LLM QA Evaluation Harness &amp; Layer Weights Visualizer</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -27,23 +27,46 @@
     color: var(--text);
     line-height: 1.5;
   }
-  .container { max-width: 1360px; margin: 0 auto; padding: 20px 16px 48px; }
+  .container { max-width: 1380px; margin: 0 auto; padding: 18px 14px 56px; }
   header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 14px;
+    margin-bottom: 16px;
   }
-  h1 { margin: 0; font-size: 22px; font-weight: 700; }
-  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .header-controls {
+  h1 { margin: 0; font-size: 21px; font-weight: 700; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* Top Navigation Tabs */
+  .nav-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
   }
+  .nav-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-tab.active {
+    background: var(--accent);
+    color: #082f49;
+    border-color: var(--accent);
+  }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
   select, input, textarea, button {
     font: inherit;
     color: var(--text);
@@ -62,7 +85,7 @@
   button {
     background: var(--card);
     border: 1px solid var(--border);
-    padding: 8px 13px;
+    padding: 8px 12px;
     font-size: 13px;
     cursor: pointer;
     font-weight: 500;
@@ -75,8 +98,9 @@
     font-weight: 700;
   }
   .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
   .btn-danger { color: #fca5a5; border-color: rgba(239,68,68,.4); }
+
   .panel {
     background: var(--card);
     border: 1px solid var(--border);
@@ -104,7 +128,7 @@
   }
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 12px;
     margin-bottom: 18px;
   }
@@ -115,7 +139,7 @@
     padding: 13px 15px;
   }
   .kpi-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-  .kpi-value { font-size: 22px; font-weight: 700; margin-top: 5px; }
+  .kpi-value { font-size: 21px; font-weight: 700; margin-top: 5px; }
   .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; }
@@ -128,58 +152,23 @@
   .bar-refusal { background: var(--accent); }
   .bar-val { width: 28px; text-align: right; font-size: 13px; font-weight: 600; }
 
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
-  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .field { display: flex; flex-direction: column; gap: 5px; }
   .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
   .field textarea { min-height: 76px; resize: vertical; }
-  .passage-editor {
-    background: #0f172a;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    margin-top: 8px;
-  }
-  .passage-row {
-    display: grid;
-    grid-template-columns: 120px 160px 1fr auto;
-    gap: 8px;
-    align-items: start;
-    margin-bottom: 8px;
-  }
-  @media (max-width: 760px) {
-    .passage-row { grid-template-columns: 1fr; }
-  }
+  .passage-editor { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; }
+  .passage-row { display: grid; grid-template-columns: 120px 160px 1fr auto; gap: 8px; align-items: start; margin-bottom: 8px; }
+  @media (max-width: 760px) { .passage-row { grid-template-columns: 1fr; } }
   .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 12px;
-  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   .filter-btn.active { border-color: var(--accent); color: var(--accent); }
-  .search-box { margin-left: auto; min-width: 220px; }
+  .search-box { margin-left: auto; min-width: 210px; }
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
-  th, td {
-    text-align: left;
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 880px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; background: #162032; font-size: 12px; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
   .badge-pass { background: rgba(34,197,94,.18); color: #4ade80; }
   .badge-low { background: rgba(239,68,68,.18); color: #f87171; }
   .badge-hallucination { background: rgba(239,68,68,.18); color: #fca5a5; }
@@ -187,53 +176,149 @@
   .badge-wrong_retrieval { background: rgba(168,85,247,.18); color: #d8b4fe; }
   .badge-refusal { background: rgba(56,189,248,.18); color: #7dd3fc; }
   .offending-span { background: rgba(239,68,68,.35); color: #fff; padding: 1px 4px; border-radius: 4px; }
-  .span-quote {
-    display: block;
-    color: #fca5a5;
-    font-size: 12px;
-    font-family: ui-monospace, monospace;
-    white-space: pre-wrap;
-  }
+  .span-quote { display: block; color: #fca5a5; font-size: 12px; font-family: ui-monospace, monospace; white-space: pre-wrap; }
   .quote-box { color: var(--muted); font-size: 12px; margin-top: 4px; font-style: italic; }
   .passage-link { color: var(--accent); text-decoration: none; font-family: ui-monospace, monospace; font-size: 12px; }
   .muted { color: var(--muted); }
   details.case-details { margin-top: 6px; }
   details.case-details summary { cursor: pointer; color: var(--accent); font-size: 12px; }
-  .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-    margin-top: 8px;
-    background: #0f172a;
-    padding: 10px;
-    border-radius: 8px;
-  }
-  .passage-card {
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; background: #0f172a; padding: 10px; border-radius: 8px; }
+  .passage-card { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-top: 6px; font-size: 12px; }
+  .passage-card.linked { border-color: var(--accent); }
+  .live-preview { margin-top: 14px; background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: none; }
+  .live-preview.visible { display: block; }
+
+  /* Transformer & Weights Visualizer Styles */
+  .token-stream { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .token-chip {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
     background: #0f172a;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px;
-    margin-top: 6px;
-    font-size: 12px;
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-width: 54px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s;
   }
-  .passage-card.linked { border-color: var(--accent); }
-  .live-preview {
-    margin-top: 14px;
+  .token-chip:hover, .token-chip.selected { border-color: var(--accent); transform: translateY(-1px); }
+  .token-text { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; }
+  .token-id { font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+
+  .flow-diagram {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .flow-node {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .flow-node.active { border-color: var(--accent); background: rgba(56,189,248,.12); }
+  .flow-node strong { display: block; font-size: 12px; }
+  .flow-node span { color: var(--muted); font-size: 11px; }
+  .flow-arrow { color: var(--muted); font-weight: 700; }
+
+  .viz-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .canvas-box {
     background: #0f172a;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 14px;
-    display: none;
+    padding: 12px;
+    overflow-x: auto;
   }
-  .live-preview.visible { display: block; }
+  canvas.heatmap {
+    display: block;
+    image-rendering: pixelated;
+    border: 1px solid #1e293b;
+    border-radius: 4px;
+    cursor: crosshair;
+    max-width: 100%;
+  }
+  .hover-readout {
+    margin-top: 8px;
+    font-size: 12px;
+    font-family: ui-monospace, monospace;
+    color: var(--accent);
+    min-height: 18px;
+  }
+  .legend-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .legend-grad {
+    width: 140px;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb 0%, #0f172a 50%, #ef4444 100%);
+    border: 1px solid var(--border);
+  }
+  .layer-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .layer-pill {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .layer-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,.12); }
+
+  .all-weights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .weight-card {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .weight-card:hover, .weight-card.active { border-color: var(--accent); }
+  .weight-card-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .weight-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, monospace;
+    margin-top: 8px;
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
     <div>
-      <h1>LLM QA Evaluation Harness</h1>
-      <div class="subtitle">Interactive playground &amp; failure-diagnosis dashboard (faithfulness, relevance, completeness)</div>
+      <h1>LLM QA Evaluation Harness &amp; Layer Weights Visualizer</h1>
+      <div class="subtitle">Score QA answers, diagnose failures, and trace tokens → embeddings → full layer weight matrices live</div>
     </div>
     <div class="header-controls">
       <label for="criteriaSelect" class="muted" style="font-size:12px;">Criteria:</label>
@@ -246,111 +331,238 @@
     </div>
   </header>
 
-  <!-- KPI Summary -->
-  <div class="kpi-grid" id="kpiGrid"></div>
-
-  <!-- Failure Mode Distribution -->
-  <div class="panel">
-    <div class="panel-title">
-      <span>Failure Mode Distribution</span>
-      <span class="criteria-pill" id="criteriaMeta"></span>
-    </div>
-    <div id="failureBars"></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('tab-eval', this)">QA Evaluation Dashboard</button>
+    <button class="nav-tab" onclick="switchTab('tab-weights', this)">Token → Embedding → Layer Weights Flow</button>
   </div>
 
-  <!-- Interactive Live Test Case Runner -->
-  <div class="panel">
-    <div class="panel-title">
-      <span>Test a QA Case Live</span>
-      <span class="muted" style="font-size:12px;">Score immediately or add to the dashboard table</span>
-    </div>
+  <!-- TAB 1: QA EVALUATION DASHBOARD -->
+  <div id="tab-eval" class="tab-view active">
+    <div class="kpi-grid" id="kpiGrid"></div>
 
-    <div class="preset-bar">
-      <span class="muted" style="font-size:12px;align-self:center;">Load preset:</span>
-      <button class="btn-sm" onclick="loadPreset('pass')">Passing</button>
-      <button class="btn-sm" onclick="loadPreset('hallucination')">Hallucination</button>
-      <button class="btn-sm" onclick="loadPreset('missing_context')">Missing Context</button>
-      <button class="btn-sm" onclick="loadPreset('wrong_retrieval')">Wrong Retrieval</button>
-      <button class="btn-sm" onclick="loadPreset('refusal')">Refusal</button>
-    </div>
-
-    <div class="form-grid">
-      <div class="field">
-        <label for="inputId">Case ID</label>
-        <input id="inputId" type="text" value="qa-custom-01" />
+    <div class="panel">
+      <div class="panel-title">
+        <span>Failure Mode Distribution</span>
+        <span class="criteria-pill" id="criteriaMeta"></span>
       </div>
-      <div class="field">
-        <label for="inputQuestion">Question</label>
-        <input id="inputQuestion" type="text" placeholder="Enter user question..." />
-      </div>
+      <div id="failureBars"></div>
     </div>
 
-    <div class="form-grid" style="margin-top:10px;">
-      <div class="field">
-        <label for="inputReference">Reference Answer</label>
-        <textarea id="inputReference" placeholder="Expected ground-truth answer..."></textarea>
+    <div class="panel">
+      <div class="panel-title">
+        <span>Test a QA Case Live</span>
+        <span class="muted" style="font-size:12px;">Score immediately or add to the dashboard table</span>
       </div>
-      <div class="field">
-        <label for="inputModelAnswer">Model Answer</label>
-        <textarea id="inputModelAnswer" placeholder="QA app generated answer..."></textarea>
+
+      <div class="preset-bar">
+        <span class="muted" style="font-size:12px;align-self:center;">Load preset:</span>
+        <button class="btn-sm" onclick="loadPreset('pass')">Passing</button>
+        <button class="btn-sm" onclick="loadPreset('hallucination')">Hallucination</button>
+        <button class="btn-sm" onclick="loadPreset('missing_context')">Missing Context</button>
+        <button class="btn-sm" onclick="loadPreset('wrong_retrieval')">Wrong Retrieval</button>
+        <button class="btn-sm" onclick="loadPreset('refusal')">Refusal</button>
       </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inputId">Case ID</label>
+          <input id="inputId" type="text" value="qa-custom-01" />
+        </div>
+        <div class="field">
+          <label for="inputQuestion">Question</label>
+          <input id="inputQuestion" type="text" placeholder="Enter user question..." />
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="field">
+          <label for="inputReference">Reference Answer</label>
+          <textarea id="inputReference" placeholder="Expected ground-truth answer..."></textarea>
+        </div>
+        <div class="field">
+          <label for="inputModelAnswer">Model Answer</label>
+          <textarea id="inputModelAnswer" placeholder="QA app generated answer..."></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label style="font-size:12px;color:var(--muted);font-weight:600;">Retrieved Source Passages</label>
+          <button class="btn-sm" onclick="addPassageRow()">+ Add Passage</button>
+        </div>
+        <div class="passage-editor" id="passagesEditor"></div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <button class="btn-primary" onclick="evaluateLiveForm(false)">Score Live</button>
+        <button onclick="evaluateLiveForm(true)">Score &amp; Add to Dashboard</button>
+        <button onclick="inspectFormQuestionWeights()">Inspect Question Weights Flow →</button>
+      </div>
+
+      <div class="live-preview" id="livePreview"></div>
     </div>
 
-    <div style="margin-top:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <label style="font-size:12px;color:var(--muted);font-weight:600;">Retrieved Source Passages</label>
-        <button class="btn-sm" onclick="addPassageRow()">+ Add Passage</button>
+    <div class="panel">
+      <div class="panel-title">
+        <span>Evaluation Dashboard Table</span>
+        <span class="muted" style="font-size:12px;" id="tableCount"></span>
       </div>
-      <div class="passage-editor" id="passagesEditor"></div>
+      <div class="controls">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('low', this)">Low-Scoring</button>
+        <button class="filter-btn" onclick="setFilter('hallucination', this)">Hallucination</button>
+        <button class="filter-btn" onclick="setFilter('missing_context', this)">Missing Context</button>
+        <button class="filter-btn" onclick="setFilter('wrong_retrieval', this)">Wrong Retrieval</button>
+        <button class="filter-btn" onclick="setFilter('refusal', this)">Refusal</button>
+        <input class="search-box" id="searchInput" type="search" placeholder="Search ID, question, span..." oninput="renderDashboard()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Question &amp; Details</th>
+              <th class="num">Faith</th>
+              <th class="num">Relev</th>
+              <th class="num">Compl</th>
+              <th class="num">Overall</th>
+              <th>Failure Mode</th>
+              <th>Offending Span</th>
+              <th>Linked Passage</th>
+              <th>Explanation</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="casesBody"></tbody>
+        </table>
+      </div>
     </div>
-
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
-      <button class="btn-primary" onclick="evaluateLiveForm(false)">Score Live</button>
-      <button onclick="evaluateLiveForm(true)">Score &amp; Add to Dashboard</button>
-    </div>
-
-    <div class="live-preview" id="livePreview"></div>
   </div>
 
-  <!-- Dashboard Table -->
-  <div class="panel">
-    <div class="panel-title">
-      <span>Evaluation Dashboard Table</span>
-      <span class="muted" style="font-size:12px;" id="tableCount"></span>
+  <!-- TAB 2: TOKEN -> EMBEDDING -> LAYER WEIGHTS FLOW -->
+  <div id="tab-weights" class="tab-view">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Transformer Forward Pass &amp; Full Layer Weight Inspector</span>
+        <span class="criteria-pill" id="modelArchBadge"></span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="vizQuestionInput">Question to Trace</label>
+          <input id="vizQuestionInput" type="text" value="What is the standard refund window for annual subscriptions?" oninput="runTransformerVisualizer()" />
+        </div>
+        <div class="field">
+          <label for="vizPresetSelect">Or Pick from QA Dataset</label>
+          <select id="vizPresetSelect" onchange="pickVizQuestion(this.value)"></select>
+        </div>
+        <div class="field">
+          <label for="vizModelScale">Transformer Scale (All Weights Rendered Live)</label>
+          <select id="vizModelScale" onchange="onScaleChange()">
+            <option value="compact">Compact (4 Layers · d_model=32 · 4 Heads · d_ff=64)</option>
+            <option value="standard">Standard (6 Layers · d_model=48 · 6 Heads · d_ff=96)</option>
+          </select>
+        </div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:8px;">
+        Runs a deterministic multi-layer Transformer forward pass (<code>Tokenize → E_tok + E_pos → LayerNorm → Multi-Head Attention (W_Q, W_K, W_V, W_O) + Residual → LayerNorm → MLP (W_up, GELU, W_down) + Residual</code>) in real time in your browser so every attention map, hidden-state tensor, and weight matrix is computed and inspectable.
+      </div>
     </div>
-    <div class="controls">
-      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
-      <button class="filter-btn" onclick="setFilter('low', this)">Low-Scoring</button>
-      <button class="filter-btn" onclick="setFilter('hallucination', this)">Hallucination</button>
-      <button class="filter-btn" onclick="setFilter('missing_context', this)">Missing Context</button>
-      <button class="filter-btn" onclick="setFilter('wrong_retrieval', this)">Wrong Retrieval</button>
-      <button class="filter-btn" onclick="setFilter('refusal', this)">Refusal</button>
-      <input class="search-box" id="searchInput" type="search" placeholder="Search ID, question, span..." oninput="renderDashboard()" />
+
+    <!-- Step 1: Tokenization -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>1. Tokenization (Text → Subword Tokens &amp; Vocabulary IDs)</span>
+        <span class="criteria-pill" id="tokenCountBadge"></span>
+      </div>
+      <div class="token-stream" id="tokenStream"></div>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Case</th>
-            <th>Question &amp; Details</th>
-            <th class="num">Faith</th>
-            <th class="num">Relev</th>
-            <th class="num">Compl</th>
-            <th class="num">Overall</th>
-            <th>Failure Mode</th>
-            <th>Offending Span</th>
-            <th>Linked Passage</th>
-            <th>Explanation</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="casesBody"></tbody>
-      </table>
+
+    <!-- Step 2: Embeddings + Positional Encoding -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>2. Input Embeddings + Sinusoidal Positional Encoding (X⁰ = E_tok + E_pos)</span>
+        <span class="criteria-pill" id="embShapeBadge"></span>
+      </div>
+      <div class="viz-grid-2">
+        <div class="canvas-box">
+          <strong style="font-size:12px;">Token Embedding Matrix E_tok [T × d_model]</strong>
+          <canvas id="canvasEmbTok" class="heatmap" style="margin-top:8px;"></canvas>
+          <div class="hover-readout" id="readoutEmbTok">Hover any cell to inspect token, dimension, and value</div>
+        </div>
+        <div class="canvas-box">
+          <strong style="font-size:12px;">Combined Input Stream X⁰ = E_tok + E_pos [T × d_model]</strong>
+          <canvas id="canvasEmbCombined" class="heatmap" style="margin-top:8px;"></canvas>
+          <div class="hover-readout" id="readoutEmbCombined">Hover any cell to inspect token, dimension, and value</div>
+        </div>
+      </div>
+      <div class="legend-bar">
+        <span>-1.0 (negative)</span>
+        <div class="legend-grad"></div>
+        <span>+1.0 (positive)</span>
+      </div>
+    </div>
+
+    <!-- Step 3: Layer-by-Layer Flow & Attention -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>3. Layer-by-Layer Weight Flow &amp; Attention</span>
+        <span class="criteria-pill" id="layerFlowBadge"></span>
+      </div>
+      <div class="layer-pills" id="layerSelector"></div>
+
+      <div class="flow-diagram" id="flowDiagram"></div>
+
+      <div class="viz-grid-2">
+        <div class="canvas-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:12px;">Self-Attention Weights [T × T]</strong>
+            <select id="headSelect" class="btn-sm" onchange="renderSelectedLayer()"></select>
+          </div>
+          <canvas id="canvasAttn" class="heatmap"></canvas>
+          <div class="hover-readout" id="readoutAttn">Hover cell (query token → key token) to inspect attention weight</div>
+        </div>
+        <div class="canvas-box">
+          <strong style="font-size:12px;" id="hiddenTitle">Layer Output Hidden State X^(l) [T × d_model]</strong>
+          <canvas id="canvasHidden" class="heatmap" style="margin-top:8px;"></canvas>
+          <div class="hover-readout" id="readoutHidden">Hover any cell to inspect token activation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Entire Weights in Each Layer -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>4. Entire Weights in Selected Layer (All Matrices)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-sm" id="btnAllLayersToggle" onclick="toggleAllLayersView()">Show All Layers Matrix Grid</button>
+        </div>
+      </div>
+
+      <div class="all-weights-grid" id="layerWeightsGrid"></div>
+
+      <div class="canvas-box" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:13px;" id="zoomMatrixTitle">Zoomed Weight Matrix</strong>
+          <span class="criteria-pill" id="zoomMatrixShape"></span>
+        </div>
+        <canvas id="canvasZoomWeight" class="heatmap" style="margin-top:10px;"></canvas>
+        <div class="hover-readout" id="readoutZoomWeight">Click any weight matrix above and hover cells to inspect exact weights</div>
+        <div class="weight-stats" id="zoomMatrixStats"></div>
+      </div>
+
+      <div id="allLayersOverview" style="display:none;margin-top:16px;">
+        <div class="panel-title" style="margin-bottom:8px;">
+          <span>All Layers × All Weight Matrices (Entire Model Weights)</span>
+          <span class="muted" style="font-size:12px;">Click any matrix to zoom in above</span>
+        </div>
+        <div id="allLayersGridContainer"></div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+// ===================== TAB & DATASET STATE =====================
 const CRITERIA = {
   "1.0.0": {
     version: "1.0.0",
@@ -446,11 +658,33 @@ const SAMPLE_CASES = [
 let casesState = JSON.parse(JSON.stringify(SAMPLE_CASES));
 let activeFilter = "all";
 
-function tokenize(text) {
+function switchTab(tabId, btn) {
+  document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  btn.classList.add("active");
+  if (tabId === "tab-weights") {
+    runTransformerVisualizer();
+  }
+}
+
+function inspectQuestionInWeights(question) {
+  document.getElementById("vizQuestionInput").value = question;
+  const weightsTabBtn = document.querySelectorAll(".nav-tab")[1];
+  switchTab("tab-weights", weightsTabBtn);
+}
+
+function inspectFormQuestionWeights() {
+  const q = document.getElementById("inputQuestion").value.trim() || "What is the standard refund window for annual subscriptions?";
+  inspectQuestionInWeights(q);
+}
+
+// ===================== QA EVALUATION LOGIC =====================
+function tokenizeEval(text) {
   return (text.toLowerCase().match(/[a-z0-9]+(?:[./-][a-z0-9]+)*/g) || []);
 }
 function contentTokens(text) {
-  return new Set(tokenize(text).filter(t => !STOPWORDS.has(t) && t.length > 1));
+  return new Set(tokenizeEval(text).filter(t => !STOPWORDS.has(t) && t.length > 1));
 }
 function extractNumbers(text) {
   return new Set((text.match(/\b\d+(?:[.,:/-]\d+)*%?\b|\$\d+(?:[.,]\d+)*/g) || []).map(x => x.toLowerCase()));
@@ -503,17 +737,14 @@ function evaluateCase(tc, criteria) {
   const computeOverall = (f, r, c) =>
     Math.round(Math.max(0, Math.min(1, f * criteria.weights.faithfulness + r * criteria.weights.relevance + c * criteria.weights.completeness)) * 10000) / 10000;
 
-  // 1. Refusal check
   const sentences = splitSentences(answer);
   for (const s of sentences) {
     if (REFUSAL_PATTERNS.some(rx => rx.test(s)) && rTokens.size >= 2) {
       const union = new Set([...rTokens, ...qTokens]);
       const bp = bestPassage(union, passages);
-      const overall = computeOverall(0.90, 0.35, 0.10);
       return {
-        test_case_id: tc.id,
-        ...tc,
-        scores: { faithfulness: 0.90, relevance: 0.35, completeness: 0.10, overall },
+        test_case_id: tc.id, ...tc,
+        scores: { faithfulness: 0.90, relevance: 0.35, completeness: 0.10, overall: computeOverall(0.90, 0.35, 0.10) },
         is_low_scoring: true,
         failure_explanation: {
           failure_type: "refusal",
@@ -562,9 +793,7 @@ function evaluateCase(tc, criteria) {
     ? sentScores.reduce((acc, x) => acc + x.score, 0) / sentScores.length
     : 0;
   const globalUngrounded = [...aNums].filter(n => !pNums.has(n));
-  if (globalUngrounded.length) {
-    faithfulness = Math.max(0, faithfulness - 0.15 * globalUngrounded.length);
-  }
+  if (globalUngrounded.length) faithfulness = Math.max(0, faithfulness - 0.15 * globalUngrounded.length);
   faithfulness = Math.round(faithfulness * 10000) / 10000;
 
   const qOverlap = recall(qTokens, aTokens);
@@ -584,12 +813,7 @@ function evaluateCase(tc, criteria) {
   if (overall < criteria.thresholds.overall_min && !lowMetrics.length) lowMetrics.push("overall");
 
   if (!lowMetrics.length) {
-    return {
-      test_case_id: tc.id, ...tc,
-      scores: { faithfulness, relevance, completeness, overall },
-      is_low_scoring: false,
-      failure_explanation: null
-    };
+    return { test_case_id: tc.id, ...tc, scores: { faithfulness, relevance, completeness, overall }, is_low_scoring: false, failure_explanation: null };
   }
 
   const worst = sentScores.reduce((a, b) => (b.score < a.score ? b : a), sentScores[0]);
@@ -649,25 +873,15 @@ function evaluateCase(tc, criteria) {
 }
 
 function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-
 function highlightSpan(answer, span) {
   if (!span) return escapeHtml(answer);
   const idx = answer.indexOf(span);
   if (idx === -1) return escapeHtml(answer);
-  return escapeHtml(answer.slice(0, idx)) +
-    `<mark class="offending-span">${escapeHtml(answer.slice(idx, idx + span.length))}</mark>` +
-    escapeHtml(answer.slice(idx + span.length));
+  return escapeHtml(answer.slice(0, idx)) + `<mark class="offending-span">${escapeHtml(answer.slice(idx, idx + span.length))}</mark>` + escapeHtml(answer.slice(idx + span.length));
 }
-
-function getCurrentCriteria() {
-  return CRITERIA[document.getElementById("criteriaSelect").value];
-}
+function getCurrentCriteria() { return CRITERIA[document.getElementById("criteriaSelect").value]; }
 
 function renderDashboard() {
   const criteria = getCurrentCriteria();
@@ -679,17 +893,13 @@ function renderDashboard() {
 
   const counts = { hallucination: 0, missing_context: 0, wrong_retrieval: 0, refusal: 0 };
   for (const e of lowCases) {
-    if (e.failure_explanation) {
-      counts[e.failure_explanation.failure_type] = (counts[e.failure_explanation.failure_type] || 0) + 1;
-    }
+    if (e.failure_explanation) counts[e.failure_explanation.failure_type] = (counts[e.failure_explanation.failure_type] || 0) + 1;
   }
   const maxFail = Math.max(...Object.values(counts));
   let mostCommonText = "None (100% pass)";
   if (maxFail > 0) {
     const tied = Object.keys(counts).filter(k => counts[k] === maxFail);
-    mostCommonText = tied.length > 1
-      ? `Tie: ${tied.join(", ")} (${maxFail} each)`
-      : `${tied[0]} (${maxFail}/${lowCases.length})`;
+    mostCommonText = tied.length > 1 ? `Tie: ${tied.join(", ")} (${maxFail} each)` : `${tied[0]} (${maxFail}/${lowCases.length})`;
   }
 
   document.getElementById("kpiGrid").innerHTML = `
@@ -700,49 +910,31 @@ function renderDashboard() {
     <div class="kpi"><div class="kpi-label">Most Common Failure</div><div class="kpi-value" style="font-size:15px;">${escapeHtml(mostCommonText)}</div><div class="kpi-sub">${lowCases.length} low-scoring</div></div>
   `;
 
-  document.getElementById("criteriaMeta").textContent =
-    `v${criteria.version} (${criteria.hash}) · min overall ${criteria.thresholds.overall_min.toFixed(2)}`;
-
+  document.getElementById("criteriaMeta").textContent = `v${criteria.version} (${criteria.hash}) · min overall ${criteria.thresholds.overall_min.toFixed(2)}`;
   document.getElementById("failureBars").innerHTML = Object.entries(counts).map(([mode, count]) => {
     const w = maxFail > 0 ? (count / maxFail) * 100 : 0;
-    return `<div class="bar-row">
-      <span class="bar-label">${mode}</span>
-      <div class="bar-track"><div class="bar-fill bar-${mode}" style="width:${w}%"></div></div>
-      <span class="bar-val">${count}</span>
-    </div>`;
+    return `<div class="bar-row"><span class="bar-label">${mode}</span><div class="bar-track"><div class="bar-fill bar-${mode}" style="width:${w}%"></div></div><span class="bar-val">${count}</span></div>`;
   }).join("");
 
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
   const filtered = evals.filter(e => {
-    const matchesFilter = activeFilter === "all" ||
-      (activeFilter === "low" && e.is_low_scoring) ||
-      (e.failure_explanation && e.failure_explanation.failure_type === activeFilter);
+    const matchesFilter = activeFilter === "all" || (activeFilter === "low" && e.is_low_scoring) || (e.failure_explanation && e.failure_explanation.failure_type === activeFilter);
     const hay = `${e.test_case_id} ${e.question} ${e.model_answer} ${e.failure_explanation ? e.failure_explanation.offending_answer_span : ""}`.toLowerCase();
     return matchesFilter && (!q || hay.includes(q));
   });
 
   document.getElementById("tableCount").textContent = `Showing ${filtered.length} of ${total} cases`;
-  document.getElementById("casesBody").innerHTML = filtered.map((e, idx) => {
+  document.getElementById("casesBody").innerHTML = filtered.map(e => {
     const fe = e.failure_explanation;
-    const statusBadge = e.is_low_scoring
-      ? `<span class="badge badge-low">LOW</span>`
-      : `<span class="badge badge-pass">PASS</span>`;
-    const failureBadge = fe
-      ? `<span class="badge badge-${fe.failure_type}">${fe.failure_type}</span>`
-      : `<span class="muted">-</span>`;
-    const spanHtml = fe
-      ? `<code class="span-quote">"${escapeHtml(fe.offending_answer_span)}"</code>`
-      : `<span class="muted">-</span>`;
-    const passageHtml = fe && fe.linked_passage_id
-      ? `<a href="#p-${escapeHtml(e.test_case_id)}-${escapeHtml(fe.linked_passage_id)}" class="passage-link">[${escapeHtml(fe.linked_passage_id)}]</a><div class="quote-box">"${escapeHtml(fe.linked_passage_quote || "")}"</div>`
-      : `<span class="muted">-</span>`;
+    const statusBadge = e.is_low_scoring ? `<span class="badge badge-low">LOW</span>` : `<span class="badge badge-pass">PASS</span>`;
+    const failureBadge = fe ? `<span class="badge badge-${fe.failure_type}">${fe.failure_type}</span>` : `<span class="muted">-</span>`;
+    const spanHtml = fe ? `<code class="span-quote">"${escapeHtml(fe.offending_answer_span)}"</code>` : `<span class="muted">-</span>`;
+    const passageHtml = fe && fe.linked_passage_id ? `<a href="#p-${escapeHtml(e.test_case_id)}-${escapeHtml(fe.linked_passage_id)}" class="passage-link">[${escapeHtml(fe.linked_passage_id)}]</a><div class="quote-box">"${escapeHtml(fe.linked_passage_quote || "")}"</div>` : `<span class="muted">-</span>`;
     const explHtml = fe ? escapeHtml(fe.explanation) : `<span class="muted">Passed all thresholds</span>`;
     const passagesCards = (e.retrieved_passages || []).map(p =>
-      `<div id="p-${escapeHtml(e.test_case_id)}-${escapeHtml(p.id)}" class="passage-card ${fe && fe.linked_passage_id === p.id ? "linked" : ""}">
-        <strong>[${escapeHtml(p.id)}] ${escapeHtml(p.title)}</strong>
-        <div>${escapeHtml(p.text)}</div>
-      </div>`
+      `<div id="p-${escapeHtml(e.test_case_id)}-${escapeHtml(p.id)}" class="passage-card ${fe && fe.linked_passage_id === p.id ? "linked" : ""}"><strong>[${escapeHtml(p.id)}] ${escapeHtml(p.title)}</strong><div>${escapeHtml(p.text)}</div></div>`
     ).join("") || `<div class="muted">No passages</div>`;
+    const safeQ = JSON.stringify(e.question);
 
     return `<tr>
       <td><code>${escapeHtml(e.test_case_id)}</code><br>${statusBadge}</td>
@@ -765,9 +957,14 @@ function renderDashboard() {
       <td>${spanHtml}</td>
       <td>${passageHtml}</td>
       <td>${explHtml}</td>
-      <td><button class="btn-sm btn-danger" onclick="removeCase('${escapeHtml(e.test_case_id)}')">Remove</button></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-sm" onclick='inspectQuestionInWeights(${safeQ})'>Weights →</button>
+        <button class="btn-sm btn-danger" onclick="removeCase('${escapeHtml(e.test_case_id)}')">×</button>
+      </td>
     </tr>`;
   }).join("");
+
+  populateVizQuestionSelect();
 }
 
 function setFilter(mode, btn) {
@@ -776,35 +973,24 @@ function setFilter(mode, btn) {
   btn.classList.add("active");
   renderDashboard();
 }
-
 function onCriteriaChange() {
   renderDashboard();
-  if (document.getElementById("livePreview").classList.contains("visible")) {
-    evaluateLiveForm(false);
-  }
+  if (document.getElementById("livePreview").classList.contains("visible")) evaluateLiveForm(false);
 }
-
 function addPassageRow(id = "", title = "", text = "") {
   const editor = document.getElementById("passagesEditor");
   const idx = editor.children.length + 1;
   const row = document.createElement("div");
   row.className = "passage-row";
-  row.innerHTML = `
-    <input type="text" class="p-id" placeholder="Passage ID" value="${escapeHtml(id || `doc-${idx}`)}" />
-    <input type="text" class="p-title" placeholder="Title" value="${escapeHtml(title)}" />
-    <textarea class="p-text" rows="2" placeholder="Retrieved source passage text...">${escapeHtml(text)}</textarea>
-    <button class="btn-sm btn-danger" onclick="this.parentElement.remove()">×</button>
-  `;
+  row.innerHTML = `<input type="text" class="p-id" placeholder="Passage ID" value="${escapeHtml(id || `doc-${idx}`)}" /><input type="text" class="p-title" placeholder="Title" value="${escapeHtml(title)}" /><textarea class="p-text" rows="2" placeholder="Retrieved source passage text...">${escapeHtml(text)}</textarea><button class="btn-sm btn-danger" onclick="this.parentElement.remove()">×</button>`;
   editor.appendChild(row);
 }
-
 function readFormCase() {
   const passages = [...document.querySelectorAll("#passagesEditor .passage-row")].map(row => ({
     id: row.querySelector(".p-id").value.trim() || "doc-1",
     title: row.querySelector(".p-title").value.trim(),
     text: row.querySelector(".p-text").value.trim()
   })).filter(p => p.text);
-
   return {
     id: document.getElementById("inputId").value.trim() || `qa-${Date.now().toString().slice(-4)}`,
     question: document.getElementById("inputQuestion").value.trim(),
@@ -813,51 +999,30 @@ function readFormCase() {
     retrieved_passages: passages
   };
 }
-
 function evaluateLiveForm(addToTable) {
   const tc = readFormCase();
-  if (!tc.question || !tc.reference_answer) {
-    alert("Please provide at least a Question and a Reference Answer.");
-    return;
-  }
+  if (!tc.question || !tc.reference_answer) { alert("Please provide at least a Question and a Reference Answer."); return; }
   const ev = evaluateCase(tc, getCurrentCriteria());
   const preview = document.getElementById("livePreview");
   preview.classList.add("visible");
   const fe = ev.failure_explanation;
   preview.innerHTML = `
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
-      <strong>Live Result for <code>${escapeHtml(ev.test_case_id)}</code>:
-        ${ev.is_low_scoring ? '<span class="badge badge-low">LOW-SCORING</span>' : '<span class="badge badge-pass">PASS</span>'}
-        ${fe ? `<span class="badge badge-${fe.failure_type}">${fe.failure_type}</span>` : ""}
-      </strong>
+      <strong>Live Result for <code>${escapeHtml(ev.test_case_id)}</code>: ${ev.is_low_scoring ? '<span class="badge badge-low">LOW-SCORING</span>' : '<span class="badge badge-pass">PASS</span>'} ${fe ? `<span class="badge badge-${fe.failure_type}">${fe.failure_type}</span>` : ""}</strong>
       <span>Faithfulness <strong>${ev.scores.faithfulness.toFixed(2)}</strong> · Relevance <strong>${ev.scores.relevance.toFixed(2)}</strong> · Completeness <strong>${ev.scores.completeness.toFixed(2)}</strong> · Overall <strong>${ev.scores.overall.toFixed(2)}</strong></span>
     </div>
     <div style="margin-top:8px;font-size:13px;">
       <div><strong>Model Answer:</strong> ${highlightSpan(ev.model_answer, fe ? fe.offending_answer_span : "")}</div>
-      ${fe ? `
-        <div style="margin-top:6px;"><strong>Offending Span:</strong> <code class="span-quote">"${escapeHtml(fe.offending_answer_span)}"</code></div>
-        <div style="margin-top:4px;"><strong>Linked Passage:</strong> ${fe.linked_passage_id ? `<code>[${escapeHtml(fe.linked_passage_id)}]</code> "${escapeHtml(fe.linked_passage_quote || "")}"` : "None"}</div>
-        <div style="margin-top:4px;"><strong>Explanation:</strong> ${escapeHtml(fe.explanation)}</div>
-      ` : `<div style="margin-top:6px;" class="muted">All metrics meet the selected criteria thresholds.</div>`}
-    </div>
-  `;
-
+      ${fe ? `<div style="margin-top:6px;"><strong>Offending Span:</strong> <code class="span-quote">"${escapeHtml(fe.offending_answer_span)}"</code></div><div style="margin-top:4px;"><strong>Linked Passage:</strong> ${fe.linked_passage_id ? `<code>[${escapeHtml(fe.linked_passage_id)}]</code> "${escapeHtml(fe.linked_passage_quote || "")}"` : "None"}</div><div style="margin-top:4px;"><strong>Explanation:</strong> ${escapeHtml(fe.explanation)}</div>` : `<div style="margin-top:6px;" class="muted">All metrics meet the selected criteria thresholds.</div>`}
+    </div>`;
   if (addToTable) {
     const existingIdx = casesState.findIndex(c => c.id === tc.id);
-    if (existingIdx >= 0) casesState[existingIdx] = tc;
-    else casesState.unshift(tc);
+    if (existingIdx >= 0) casesState[existingIdx] = tc; else casesState.unshift(tc);
     renderDashboard();
   }
 }
-
 function loadPreset(kind) {
-  const presets = {
-    pass: SAMPLE_CASES[0],
-    hallucination: SAMPLE_CASES[1],
-    missing_context: SAMPLE_CASES[2],
-    wrong_retrieval: SAMPLE_CASES[3],
-    refusal: SAMPLE_CASES[4]
-  };
+  const presets = { pass: SAMPLE_CASES[0], hallucination: SAMPLE_CASES[1], missing_context: SAMPLE_CASES[2], wrong_retrieval: SAMPLE_CASES[3], refusal: SAMPLE_CASES[4] };
   const p = presets[kind];
   document.getElementById("inputId").value = `live-${kind}`;
   document.getElementById("inputQuestion").value = p.question;
@@ -867,30 +1032,557 @@ function loadPreset(kind) {
   p.retrieved_passages.forEach(ps => addPassageRow(ps.id, ps.title, ps.text));
   evaluateLiveForm(false);
 }
-
-function removeCase(id) {
-  casesState = casesState.filter(c => c.id !== id);
-  renderDashboard();
-}
-
-function resetSampleCases() {
-  casesState = JSON.parse(JSON.stringify(SAMPLE_CASES));
-  renderDashboard();
-}
-
+function removeCase(id) { casesState = casesState.filter(c => c.id !== id); renderDashboard(); }
+function resetSampleCases() { casesState = JSON.parse(JSON.stringify(SAMPLE_CASES)); renderDashboard(); }
 function exportReportJson() {
   const criteria = getCurrentCriteria();
   const evals = casesState.map(tc => evaluateCase(tc, criteria));
-  const payload = JSON.stringify({ criteria, cases: evals }, null, 2);
-  const blob = new Blob([payload], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ criteria, cases: evals }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `qa-eval-report-v${criteria.version}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const a = document.createElement("a"); a.href = url; a.download = `qa-eval-report-v${criteria.version}.json`; a.click(); URL.revokeObjectURL(url);
 }
 
+// ===================== TRANSFORMER & FULL LAYER WEIGHTS ENGINE =====================
+const MODEL_CONFIGS = {
+  compact: { nLayers: 4, dModel: 32, nHeads: 4, dFf: 64 },
+  standard: { nLayers: 6, dModel: 48, nHeads: 6, dFf: 96 }
+};
+
+let vizState = {
+  configKey: "compact",
+  selectedLayer: 0,
+  selectedMatrixKey: "W_Q",
+  selectedFlowNode: "mha",
+  showAllLayers: false,
+  weights: null,
+  trace: null
+};
+
+// Deterministic PRNG (Mulberry32) + Xavier/Glorot normal init
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeMatrix(rows, cols, seed, scale = null) {
+  const rng = mulberry32(seed);
+  const s = scale ?? Math.sqrt(2.0 / (rows + cols));
+  const data = new Float32Array(rows * cols);
+  for (let i = 0; i < data.length; i++) {
+    const u1 = Math.max(1e-7, rng());
+    const u2 = rng();
+    const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    data[i] = z * s;
+  }
+  return { rows, cols, data };
+}
+
+function buildModelWeights(cfg) {
+  const layers = [];
+  for (let l = 0; l < cfg.nLayers; l++) {
+    const base = 1000 * (l + 1);
+    layers.push({
+      W_Q: makeMatrix(cfg.dModel, cfg.dModel, base + 1),
+      W_K: makeMatrix(cfg.dModel, cfg.dModel, base + 2),
+      W_V: makeMatrix(cfg.dModel, cfg.dModel, base + 3),
+      W_O: makeMatrix(cfg.dModel, cfg.dModel, base + 4),
+      W_up: makeMatrix(cfg.dModel, cfg.dFf, base + 5),
+      W_down: makeMatrix(cfg.dFf, cfg.dModel, base + 6)
+    });
+  }
+  return layers;
+}
+
+// Subword-like tokenizer
+function tokenizeQuestion(text) {
+  const pieces = text.match(/[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]/g) || ["<empty>"];
+  const tokens = [{ text: "<BOS>", id: 1 }];
+  for (const p of pieces) {
+    if (p.length > 6 && /^[A-Za-z]+$/.test(p)) {
+      const mid = Math.ceil(p.length / 2);
+      const a = p.slice(0, mid), b = "##" + p.slice(mid);
+      tokens.push({ text: a, id: hashTokenId(a) });
+      tokens.push({ text: b, id: hashTokenId(b) });
+    } else {
+      tokens.push({ text: p, id: hashTokenId(p) });
+    }
+  }
+  return tokens;
+}
+function hashTokenId(tok) {
+  let h = 2166136261;
+  for (let i = 0; i < tok.length; i++) {
+    h ^= tok.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 100 + (Math.abs(h) % 49900);
+}
+
+// Linear algebra helpers
+function matMul(A, B) {
+  const out = new Float32Array(A.rows * B.cols);
+  for (let i = 0; i < A.rows; i++) {
+    for (let k = 0; k < A.cols; k++) {
+      const aik = A.data[i * A.cols + k];
+      for (let j = 0; j < B.cols; j++) {
+        out[i * B.cols + j] += aik * B.data[k * B.cols + j];
+      }
+    }
+  }
+  return { rows: A.rows, cols: B.cols, data: out };
+}
+function addMat(A, B) {
+  const out = new Float32Array(A.data.length);
+  for (let i = 0; i < out.length; i++) out[i] = A.data[i] + B.data[i];
+  return { rows: A.rows, cols: A.cols, data: out };
+}
+function layerNorm(X) {
+  const out = new Float32Array(X.data.length);
+  for (let r = 0; r < X.rows; r++) {
+    let mean = 0;
+    for (let c = 0; c < X.cols; c++) mean += X.data[r * X.cols + c];
+    mean /= X.cols;
+    let varSum = 0;
+    for (let c = 0; c < X.cols; c++) {
+      const d = X.data[r * X.cols + c] - mean;
+      varSum += d * d;
+    }
+    const invStd = 1.0 / Math.sqrt(varSum / X.cols + 1e-5);
+    for (let c = 0; c < X.cols; c++) {
+      out[r * X.cols + c] = (X.data[r * X.cols + c] - mean) * invStd;
+    }
+  }
+  return { rows: X.rows, cols: X.cols, data: out };
+}
+function geluMat(X) {
+  const out = new Float32Array(X.data.length);
+  for (let i = 0; i < X.data.length; i++) {
+    const x = X.data[i];
+    out[i] = 0.5 * x * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x * x * x)));
+  }
+  return { rows: X.rows, cols: X.cols, data: out };
+}
+function l2NormMean(X) {
+  let total = 0;
+  for (let r = 0; r < X.rows; r++) {
+    let sq = 0;
+    for (let c = 0; c < X.cols; c++) { const v = X.data[r * X.cols + c]; sq += v * v; }
+    total += Math.sqrt(sq);
+  }
+  return total / Math.max(1, X.rows);
+}
+
+function forwardPass(question, cfg, layersWeights) {
+  const tokens = tokenizeQuestion(question);
+  const T = tokens.length;
+  const d = cfg.dModel;
+
+  // Token embeddings (deterministic per token ID) + Sinusoidal positional encoding
+  const E_tok = { rows: T, cols: d, data: new Float32Array(T * d) };
+  const E_pos = { rows: T, cols: d, data: new Float32Array(T * d) };
+  for (let t = 0; t < T; t++) {
+    const rng = mulberry32(tokens[t].id * 97 + 13);
+    for (let j = 0; j < d; j++) {
+      E_tok.data[t * d + j] = (rng() * 2 - 1) * 0.8;
+      const angle = t / Math.pow(10000, (2 * Math.floor(j / 2)) / d);
+      E_pos.data[t * d + j] = (j % 2 === 0 ? Math.sin(angle) : Math.cos(angle)) * 0.35;
+    }
+  }
+  let X = addMat(E_tok, E_pos);
+  const X0 = X;
+
+  const layerTraces = [];
+  const headDim = d / cfg.nHeads;
+
+  for (let l = 0; l < cfg.nLayers; l++) {
+    const W = layersWeights[l];
+    const xIn = X;
+    const ln1 = layerNorm(xIn);
+    const Q = matMul(ln1, W.W_Q);
+    const K = matMul(ln1, W.W_K);
+    const V = matMul(ln1, W.W_V);
+
+    // Multi-head attention
+    const headsAttn = [];
+    const attnOut = { rows: T, cols: d, data: new Float32Array(T * d) };
+
+    for (let h = 0; h < cfg.nHeads; h++) {
+      const offset = h * headDim;
+      const attnMat = { rows: T, cols: T, data: new Float32Array(T * T) };
+      for (let i = 0; i < T; i++) {
+        let maxLogit = -Infinity;
+        const rowLogits = new Float32Array(T);
+        for (let j = 0; j < T; j++) {
+          let dot = 0;
+          for (let k = 0; k < headDim; k++) {
+            dot += Q.data[i * d + offset + k] * K.data[j * d + offset + k];
+          }
+          rowLogits[j] = dot / Math.sqrt(headDim);
+          if (rowLogits[j] > maxLogit) maxLogit = rowLogits[j];
+        }
+        let expSum = 0;
+        for (let j = 0; j < T; j++) {
+          rowLogits[j] = Math.exp(rowLogits[j] - maxLogit);
+          expSum += rowLogits[j];
+        }
+        for (let j = 0; j < T; j++) {
+          const w = rowLogits[j] / expSum;
+          attnMat.data[i * T + j] = w;
+          for (let k = 0; k < headDim; k++) {
+            attnOut.data[i * d + offset + k] += w * V.data[j * d + offset + k];
+          }
+        }
+      }
+      headsAttn.push(attnMat);
+    }
+
+    const mhaProj = matMul(attnOut, W.W_O);
+    const res1 = addMat(xIn, mhaProj);
+    const ln2 = layerNorm(res1);
+    const mlpUp = geluMat(matMul(ln2, W.W_up));
+    const mlpDown = matMul(mlpUp, W.W_down);
+    const xOut = addMat(res1, mlpDown);
+
+    layerTraces.push({
+      layerIdx: l,
+      xIn, ln1, Q, K, V, headsAttn, mhaProj, res1, ln2, mlpUp, mlpDown, xOut,
+      norms: {
+        in: l2NormMean(xIn),
+        ln1: l2NormMean(ln1),
+        mha: l2NormMean(mhaProj),
+        res1: l2NormMean(res1),
+        mlp: l2NormMean(mlpDown),
+        out: l2NormMean(xOut)
+      }
+    });
+    X = xOut;
+  }
+
+  return { tokens, E_tok, E_pos, X0, layerTraces };
+}
+
+// Color mapping: diverging blue (-1) -> dark (0) -> red (+1), or sequential for attention
+function divergingColor(val, maxAbs = 1.0) {
+  const norm = Math.max(-1, Math.min(1, val / (maxAbs || 1e-6)));
+  if (norm >= 0) {
+    const r = Math.round(15 + norm * 224);
+    const g = Math.round(23 + norm * 45);
+    const b = Math.round(42 + norm * 26);
+    return [r, g, b];
+  } else {
+    const t = -norm;
+    const r = Math.round(15 + t * 22);
+    const g = Math.round(23 + t * 76);
+    const b = Math.round(42 + t * 193);
+    return [r, g, b];
+  }
+}
+function attentionColor(val) {
+  const t = Math.max(0, Math.min(1, val));
+  return [
+    Math.round(15 + t * 41),
+    Math.round(23 + t * 166),
+    Math.round(42 + t * 206)
+  ];
+}
+
+function drawMatrixCanvas(canvas, mat, cellW, cellH, mode = "diverging", maxAbsOverride = null) {
+  const w = Math.max(1, mat.cols * cellW);
+  const h = Math.max(1, mat.rows * cellH);
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(w, h);
+  let maxAbs = maxAbsOverride;
+  if (maxAbs === null && mode === "diverging") {
+    maxAbs = 1e-6;
+    for (let i = 0; i < mat.data.length; i++) {
+      const a = Math.abs(mat.data[i]);
+      if (a > maxAbs) maxAbs = a;
+    }
+  }
+  for (let r = 0; r < mat.rows; r++) {
+    for (let c = 0; c < mat.cols; c++) {
+      const val = mat.data[r * mat.cols + c];
+      const [R, G, B] = mode === "attention" ? attentionColor(val) : divergingColor(val, maxAbs);
+      for (let dy = 0; dy < cellH; dy++) {
+        for (let dx = 0; dx < cellW; dx++) {
+          const px = ((r * cellH + dy) * w + (c * cellW + dx)) * 4;
+          img.data[px] = R; img.data[px + 1] = G; img.data[px + 2] = B; img.data[px + 3] = 255;
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function attachHover(canvas, mat, cellW, cellH, readoutEl, formatter) {
+  canvas.onmousemove = (evt) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const col = Math.floor(((evt.clientX - rect.left) * scaleX) / cellW);
+    const row = Math.floor(((evt.clientY - rect.top) * scaleY) / cellH);
+    if (row >= 0 && row < mat.rows && col >= 0 && col < mat.cols) {
+      readoutEl.textContent = formatter(row, col, mat.data[row * mat.cols + col]);
+    }
+  };
+}
+
+function matrixStats(mat) {
+  let min = Infinity, max = -Infinity, sum = 0, nearZero = 0;
+  for (let i = 0; i < mat.data.length; i++) {
+    const v = mat.data[i];
+    if (v < min) min = v;
+    if (v > max) max = v;
+    sum += v;
+    if (Math.abs(v) < 0.05) nearZero++;
+  }
+  const mean = sum / mat.data.length;
+  let varSum = 0;
+  for (let i = 0; i < mat.data.length; i++) varSum += (mat.data[i] - mean) ** 2;
+  const std = Math.sqrt(varSum / mat.data.length);
+  return { min, max, mean, std, nearZeroPct: (nearZero / mat.data.length) * 100, count: mat.data.length };
+}
+
+function populateVizQuestionSelect() {
+  const sel = document.getElementById("vizPresetSelect");
+  if (!sel) return;
+  sel.innerHTML = `<option value="">-- Select a QA test case --</option>` +
+    casesState.map(c => `<option value="${escapeHtml(c.question)}">[${escapeHtml(c.id)}] ${escapeHtml(c.question.slice(0, 65))}</option>`).join("");
+}
+function pickVizQuestion(q) {
+  if (!q) return;
+  document.getElementById("vizQuestionInput").value = q;
+  runTransformerVisualizer();
+}
+function onScaleChange() {
+  vizState.configKey = document.getElementById("vizModelScale").value;
+  vizState.weights = buildModelWeights(MODEL_CONFIGS[vizState.configKey]);
+  vizState.selectedLayer = 0;
+  runTransformerVisualizer();
+}
+
+function runTransformerVisualizer() {
+  const cfg = MODEL_CONFIGS[vizState.configKey];
+  if (!vizState.weights) vizState.weights = buildModelWeights(cfg);
+  const question = document.getElementById("vizQuestionInput").value.trim() || "What is the refund window?";
+  const trace = forwardPass(question, cfg, vizState.weights);
+  vizState.trace = trace;
+
+  const totalParams = cfg.nLayers * (4 * cfg.dModel * cfg.dModel + 2 * cfg.dModel * cfg.dFf);
+  document.getElementById("modelArchBadge").textContent =
+    `${cfg.nLayers} Layers · d_model=${cfg.dModel} · ${cfg.nHeads} Heads · d_ff=${cfg.dFf} · ${totalParams.toLocaleString()} layer weights`;
+
+  // 1. Tokens
+  document.getElementById("tokenCountBadge").textContent = `${trace.tokens.length} tokens`;
+  document.getElementById("tokenStream").innerHTML = trace.tokens.map((t, i) => `
+    <div class="token-chip">
+      <span class="token-text">${escapeHtml(t.text)}</span>
+      <span class="token-id">#${i} · id:${t.id}</span>
+    </div>`).join("");
+
+  // 2. Embeddings
+  document.getElementById("embShapeBadge").textContent = `Shape [${trace.tokens.length} × ${cfg.dModel}]`;
+  const cellW = Math.max(6, Math.floor(420 / cfg.dModel));
+  const cellH = Math.max(12, Math.min(24, Math.floor(240 / trace.tokens.length)));
+
+  const cTok = document.getElementById("canvasEmbTok");
+  drawMatrixCanvas(cTok, trace.E_tok, cellW, cellH, "diverging", 1.0);
+  attachHover(cTok, trace.E_tok, cellW, cellH, document.getElementById("readoutEmbTok"),
+    (r, c, v) => `Token[${r}] "${trace.tokens[r].text}" · dim=${c} · E_tok=${v.toFixed(4)}`);
+
+  const cComb = document.getElementById("canvasEmbCombined");
+  drawMatrixCanvas(cComb, trace.X0, cellW, cellH, "diverging", 1.2);
+  attachHover(cComb, trace.X0, cellW, cellH, document.getElementById("readoutEmbCombined"),
+    (r, c, v) => `Token[${r}] "${trace.tokens[r].text}" · dim=${c} · X⁰=${v.toFixed(4)}`);
+
+  // Layer selector & head selector
+  if (vizState.selectedLayer >= cfg.nLayers) vizState.selectedLayer = 0;
+  document.getElementById("layerSelector").innerHTML = trace.layerTraces.map(lt => `
+    <button class="layer-pill ${lt.layerIdx === vizState.selectedLayer ? "active" : ""}" onclick="selectLayer(${lt.layerIdx})">
+      Layer ${lt.layerIdx + 1}
+    </button>`).join("");
+
+  const headSel = document.getElementById("headSelect");
+  headSel.innerHTML = `<option value="mean">Mean Across ${cfg.nHeads} Heads</option>` +
+    Array.from({ length: cfg.nHeads }, (_, h) => `<option value="${h}">Head ${h + 1}</option>`).join("");
+
+  renderSelectedLayer();
+  if (vizState.showAllLayers) renderAllLayersGrid();
+}
+
+function selectLayer(idx) {
+  vizState.selectedLayer = idx;
+  document.querySelectorAll("#layerSelector .layer-pill").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
+  renderSelectedLayer();
+}
+
+function selectFlowNode(nodeKey) {
+  vizState.selectedFlowNode = nodeKey;
+  renderSelectedLayer();
+}
+
+function renderSelectedLayer() {
+  const cfg = MODEL_CONFIGS[vizState.configKey];
+  const trace = vizState.trace;
+  const lt = trace.layerTraces[vizState.selectedLayer];
+  const W = vizState.weights[vizState.selectedLayer];
+
+  document.getElementById("layerFlowBadge").textContent =
+    `Layer ${lt.layerIdx + 1} / ${cfg.nLayers} · Mean L2: ${lt.norms.in.toFixed(2)} → ${lt.norms.out.toFixed(2)}`;
+
+  const nodes = [
+    { key: "in", title: `Input X^(${lt.layerIdx})`, sub: `L2=${lt.norms.in.toFixed(2)}` },
+    { key: "ln1", title: "LayerNorm 1", sub: `L2=${lt.norms.ln1.toFixed(2)}` },
+    { key: "mha", title: "MHA (Q,K,V,O)", sub: `L2=${lt.norms.mha.toFixed(2)}` },
+    { key: "res1", title: "+ Residual", sub: `L2=${lt.norms.res1.toFixed(2)}` },
+    { key: "mlp", title: "MLP (Up→GELU→Down)", sub: `L2=${lt.norms.mlp.toFixed(2)}` },
+    { key: "out", title: `Output X^(${lt.layerIdx + 1})`, sub: `L2=${lt.norms.out.toFixed(2)}` }
+  ];
+  document.getElementById("flowDiagram").innerHTML = nodes.map((n, i) =>
+    `${i > 0 ? '<span class="flow-arrow">→</span>' : ''}
+     <div class="flow-node ${vizState.selectedFlowNode === n.key ? "active" : ""}" onclick="selectFlowNode('${n.key}')">
+       <strong>${n.title}</strong><span>${n.sub}</span>
+     </div>`
+  ).join("");
+
+  // Attention matrix
+  const headVal = document.getElementById("headSelect").value;
+  const T = trace.tokens.length;
+  let attnMat;
+  if (headVal === "mean") {
+    const data = new Float32Array(T * T);
+    for (const hm of lt.headsAttn) {
+      for (let i = 0; i < data.length; i++) data[i] += hm.data[i] / cfg.nHeads;
+    }
+    attnMat = { rows: T, cols: T, data };
+  } else {
+    attnMat = lt.headsAttn[Number(headVal)];
+  }
+  const attnCell = Math.max(12, Math.min(28, Math.floor(280 / T)));
+  const cAttn = document.getElementById("canvasAttn");
+  drawMatrixCanvas(cAttn, attnMat, attnCell, attnCell, "attention", 1.0);
+  attachHover(cAttn, attnMat, attnCell, attnCell, document.getElementById("readoutAttn"),
+    (r, c, v) => `Query "${trace.tokens[r].text}" → Key "${trace.tokens[c].text}" · attn=${(v * 100).toFixed(1)}%`);
+
+  // Hidden state matrix for selected flow node
+  const hiddenMap = { in: lt.xIn, ln1: lt.ln1, mha: lt.mhaProj, res1: lt.res1, mlp: lt.mlpDown, out: lt.xOut };
+  const hiddenMat = hiddenMap[vizState.selectedFlowNode] || lt.xOut;
+  document.getElementById("hiddenTitle").textContent =
+    `Activation Tensor (${vizState.selectedFlowNode.toUpperCase()}) [${hiddenMat.rows} × ${hiddenMat.cols}]`;
+  const hCellW = Math.max(6, Math.floor(420 / hiddenMat.cols));
+  const hCellH = Math.max(12, Math.min(24, Math.floor(240 / hiddenMat.rows)));
+  const cHidden = document.getElementById("canvasHidden");
+  drawMatrixCanvas(cHidden, hiddenMat, hCellW, hCellH, "diverging");
+  attachHover(cHidden, hiddenMat, hCellW, hCellH, document.getElementById("readoutHidden"),
+    (r, c, v) => `Token[${r}] "${trace.tokens[r].text}" · dim=${c} · act=${v.toFixed(4)}`);
+
+  // Entire weights in selected layer
+  const matrixSpecs = [
+    { key: "W_Q", label: "Attention Query (W_Q)", mat: W.W_Q },
+    { key: "W_K", label: "Attention Key (W_K)", mat: W.W_K },
+    { key: "W_V", label: "Attention Value (W_V)", mat: W.W_V },
+    { key: "W_O", label: "Attention Output (W_O)", mat: W.W_O },
+    { key: "W_up", label: "MLP Up-Proj (W_up)", mat: W.W_up },
+    { key: "W_down", label: "MLP Down-Proj (W_down)", mat: W.W_down }
+  ];
+
+  const gridEl = document.getElementById("layerWeightsGrid");
+  gridEl.innerHTML = matrixSpecs.map(spec => `
+    <div class="weight-card ${vizState.selectedMatrixKey === spec.key ? "active" : ""}" onclick="selectWeightMatrix('${spec.key}')">
+      <div class="weight-card-head">
+        <span>${spec.label}</span>
+        <span class="muted">${spec.mat.rows}×${spec.mat.cols}</span>
+      </div>
+      <canvas id="thumb-${spec.key}" class="heatmap"></canvas>
+    </div>`).join("");
+
+  for (const spec of matrixSpecs) {
+    const thumb = document.getElementById(`thumb-${spec.key}`);
+    const tW = Math.max(2, Math.floor(210 / spec.mat.cols));
+    const tH = Math.max(2, Math.floor(110 / spec.mat.rows));
+    drawMatrixCanvas(thumb, spec.mat, tW, tH, "diverging");
+  }
+
+  renderZoomedWeightMatrix();
+}
+
+function selectWeightMatrix(key, layerIdx = null) {
+  if (layerIdx !== null && layerIdx !== vizState.selectedLayer) {
+    vizState.selectedLayer = layerIdx;
+    document.querySelectorAll("#layerSelector .layer-pill").forEach((el, i) => el.classList.toggle("active", i === layerIdx));
+  }
+  vizState.selectedMatrixKey = key;
+  renderSelectedLayer();
+}
+
+function renderZoomedWeightMatrix() {
+  const W = vizState.weights[vizState.selectedLayer];
+  const mat = W[vizState.selectedMatrixKey];
+  document.getElementById("zoomMatrixTitle").textContent =
+    `Layer ${vizState.selectedLayer + 1} · ${vizState.selectedMatrixKey} (Entire Weight Matrix)`;
+  document.getElementById("zoomMatrixShape").textContent =
+    `[${mat.rows} × ${mat.cols}] = ${mat.data.length.toLocaleString()} weights`;
+
+  const cellW = Math.max(4, Math.min(12, Math.floor(760 / mat.cols)));
+  const cellH = Math.max(4, Math.min(12, Math.floor(380 / mat.rows)));
+  const cZoom = document.getElementById("canvasZoomWeight");
+  drawMatrixCanvas(cZoom, mat, cellW, cellH, "diverging");
+  attachHover(cZoom, mat, cellW, cellH, document.getElementById("readoutZoomWeight"),
+    (r, c, v) => `Layer ${vizState.selectedLayer + 1} ${vizState.selectedMatrixKey}[row=${r}, col=${c}] = ${v.toFixed(5)}`);
+
+  const st = matrixStats(mat);
+  document.getElementById("zoomMatrixStats").innerHTML = `
+    <span>min: ${st.min.toFixed(4)}</span>
+    <span>max: ${st.max.toFixed(4)}</span>
+    <span>mean: ${st.mean.toFixed(4)}</span>
+    <span>std: ${st.std.toFixed(4)}</span>
+    <span>|w|&lt;0.05: ${st.nearZeroPct.toFixed(1)}%</span>
+    <span>params: ${st.count.toLocaleString()}</span>`;
+}
+
+function toggleAllLayersView() {
+  vizState.showAllLayers = !vizState.showAllLayers;
+  const wrap = document.getElementById("allLayersOverview");
+  const btn = document.getElementById("btnAllLayersToggle");
+  wrap.style.display = vizState.showAllLayers ? "block" : "none";
+  btn.textContent = vizState.showAllLayers ? "Hide All Layers Matrix Grid" : "Show All Layers Matrix Grid";
+  if (vizState.showAllLayers) renderAllLayersGrid();
+}
+
+function renderAllLayersGrid() {
+  const keys = ["W_Q", "W_K", "W_V", "W_O", "W_up", "W_down"];
+  const container = document.getElementById("allLayersGridContainer");
+  container.innerHTML = vizState.weights.map((W, lIdx) => `
+    <div style="margin-bottom:14px;">
+      <strong style="font-size:12px;color:var(--accent);">Layer ${lIdx + 1}</strong>
+      <div class="all-weights-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:6px;">
+        ${keys.map(k => `
+          <div class="weight-card" onclick="selectWeightMatrix('${k}', ${lIdx})">
+            <div class="weight-card-head"><span>${k}</span><span class="muted">${W[k].rows}×${W[k].cols}</span></div>
+            <canvas id="all-l${lIdx}-${k}" class="heatmap"></canvas>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+
+  vizState.weights.forEach((W, lIdx) => {
+    keys.forEach(k => {
+      const c = document.getElementById(`all-l${lIdx}-${k}`);
+      const tW = Math.max(1, Math.floor(140 / W[k].cols));
+      const tH = Math.max(1, Math.floor(75 / W[k].rows));
+      drawMatrixCanvas(c, W[k], tW, tH, "diverging");
+    });
+  });
+}
+
+// Init
 loadPreset("hallucination");
 renderDashboard();
 </script>
