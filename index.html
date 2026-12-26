@@ -311,6 +311,97 @@
     font-family: ui-monospace, monospace;
     margin-top: 8px;
   }
+
+  /* Live Real LLM Top-10 Predictor Styles */
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--pass));
+    transition: width .2s ease;
+  }
+  .live-split {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .live-split { grid-template-columns: 1fr; }
+  }
+  .gen-output-box {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 150px;
+    font-size: 15px;
+    line-height: 1.8;
+    word-break: break-word;
+  }
+  .gen-prompt-span { color: var(--muted); }
+  .gen-tok {
+    display: inline-block;
+    padding: 1px 4px;
+    margin: 1px 1px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .1s, border-color .1s;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .gen-tok:hover { border-color: #fff; transform: translateY(-1px); }
+  .gen-tok.selected { border-color: #fff; box-shadow: 0 0 0 2px rgba(56,189,248,.45); }
+  .prob-high { background: rgba(34,197,94,.24); color: #bbf7d0; }
+  .prob-mid { background: rgba(245,158,11,.24); color: #fde68a; }
+  .prob-low { background: rgba(239,68,68,.26); color: #fecaca; }
+
+  .top10-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .top10-row {
+    display: grid;
+    grid-template-columns: 28px minmax(92px, 140px) 1fr 68px 62px;
+    gap: 8px;
+    align-items: center;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .top10-row.chosen {
+    border-color: var(--pass);
+    background: rgba(34,197,94,.10);
+  }
+  .top10-rank { color: var(--muted); font-family: ui-monospace, monospace; font-weight: 700; }
+  .top10-tok {
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .top10-bar-track {
+    height: 12px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .top10-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width .18s ease;
+  }
+  .top10-row.chosen .top10-bar-fill { background: var(--pass); }
+  .top10-prob { text-align: right; font-family: ui-monospace, monospace; font-weight: 700; }
+  .top10-logit { text-align: right; font-family: ui-monospace, monospace; color: var(--muted); font-size: 11px; }
 </style>
 </head>
 <body>
@@ -332,12 +423,102 @@
   </header>
 
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('tab-eval', this)">QA Evaluation Dashboard</button>
+    <button class="nav-tab active" onclick="switchTab('tab-live', this)">Live LLM Top-10 Predictor (Real Weights)</button>
+    <button class="nav-tab" onclick="switchTab('tab-eval', this)">QA Evaluation Dashboard</button>
     <button class="nav-tab" onclick="switchTab('tab-weights', this)">Token → Embedding → Layer Weights Flow</button>
   </div>
 
+  <!-- TAB 0: LIVE REAL LLM TOP-10 NEXT-TOKEN PREDICTOR -->
+  <div id="tab-live" class="tab-view active">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Real Neural Network Weights (WebGPU / WASM ONNX Runtime)</span>
+        <span class="criteria-pill" id="llmStatusPill">Not loaded · Click Load Model</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="llmModelSelect">Open-Weights Model (Cached in Browser After First Load)</label>
+          <select id="llmModelSelect">
+            <option value="HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct (~140 MB · 30 Layers · Fastest)</option>
+            <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct (~370 MB · 32 Layers · Higher Quality)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="llmDeviceSelect">Compute Backend</label>
+          <select id="llmDeviceSelect">
+            <option value="auto">Auto (WebGPU if supported, else WASM)</option>
+            <option value="wasm">WASM (Universal CPU · Mobile &amp; Desktop)</option>
+            <option value="webgpu">WebGPU (GPU Accelerated)</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn-primary" id="btnLoadModel" onclick="loadRealModel()">Load Real Model Weights</button>
+        </div>
+      </div>
+      <div class="progress-track" id="llmProgressWrap" style="display:none;">
+        <div class="progress-fill" id="llmProgressBar"></div>
+      </div>
+      <div class="muted" id="llmProgressText" style="font-size:12px;margin-top:6px;"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Prompt &amp; Live Next-Token Prediction</span>
+        <span class="criteria-pill" id="llmSpeedPill">0.0 tok/s</span>
+      </div>
+      <div class="preset-bar">
+        <span class="muted" style="font-size:12px;align-self:center;">Try prompt:</span>
+        <button class="btn-sm" onclick="setLivePrompt('The capital of France is')">The capital of France is</button>
+        <button class="btn-sm" onclick="setLivePrompt('In a transformer neural network, self-attention works by')">Self-attention works by...</button>
+        <button class="btn-sm" onclick="setLivePrompt('What is the standard refund window for annual subscriptions? Answer:')">Refund window QA</button>
+        <button class="btn-sm" onclick="setLivePrompt('Python is a programming language known for')">Python is known for...</button>
+      </div>
+      <div class="field">
+        <label for="livePromptInput">Enter Prompt</label>
+        <textarea id="livePromptInput" rows="3" style="min-height:70px;">The capital of France is</textarea>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;">
+        <label style="font-size:12px;color:var(--muted);">Max Tokens: <strong id="lblMaxTok">24</strong>
+          <input id="liveMaxTokens" type="range" min="1" max="64" value="24" oninput="document.getElementById('lblMaxTok').textContent=this.value" style="vertical-align:middle;margin-left:6px;" />
+        </label>
+        <label style="font-size:12px;color:var(--muted);">Temperature: <strong id="lblTemp">0.7</strong>
+          <input id="liveTemp" type="range" min="0" max="1.5" step="0.1" value="0.7" oninput="document.getElementById('lblTemp').textContent=this.value" style="vertical-align:middle;margin-left:6px;" />
+        </label>
+        <button class="btn-primary" id="btnRunLive" onclick="runLiveGeneration()">▶ Run</button>
+        <button id="btnStepLive" onclick="stepLiveGeneration()">Step +1 Token</button>
+        <button class="btn-danger" id="btnStopLive" onclick="stopLiveGeneration()" disabled>■ Stop</button>
+        <button onclick="inspectLivePromptWeights()">Inspect Layer Weights Flow →</button>
+      </div>
+    </div>
+
+    <div class="live-split">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Generated Token Stream (Click Any Token to Inspect)</span>
+          <span class="muted" style="font-size:12px;">Color = model confidence</span>
+        </div>
+        <div class="gen-output-box" id="genOutputBox">
+          <span class="muted">Click <strong>Load Real Model Weights</strong> above, then click <strong>▶ Run</strong> to stream real next-token predictions.</span>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:8px;">
+          Confidence legend: <span class="badge badge-pass">≥ 50%</span> <span class="badge badge-missing_context">15–49%</span> <span class="badge badge-low">&lt; 15%</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Top 10 Next-Word Probabilities</span>
+          <span class="criteria-pill" id="top10StepPill">Step -</span>
+        </div>
+        <div class="top10-list" id="top10List">
+          <div class="muted" style="font-size:13px;">Top 10 candidate tokens and exact softmax probabilities will appear here live on every prediction step.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TAB 1: QA EVALUATION DASHBOARD -->
-  <div id="tab-eval" class="tab-view active">
+  <div id="tab-eval" class="tab-view">
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="panel">
@@ -670,12 +851,17 @@ function switchTab(tabId, btn) {
 
 function inspectQuestionInWeights(question) {
   document.getElementById("vizQuestionInput").value = question;
-  const weightsTabBtn = document.querySelectorAll(".nav-tab")[1];
+  const weightsTabBtn = document.querySelectorAll(".nav-tab")[2];
   switchTab("tab-weights", weightsTabBtn);
 }
 
 function inspectFormQuestionWeights() {
   const q = document.getElementById("inputQuestion").value.trim() || "What is the standard refund window for annual subscriptions?";
+  inspectQuestionInWeights(q);
+}
+
+function inspectLivePromptWeights() {
+  const q = document.getElementById("livePromptInput").value.trim() || "The capital of France is";
   inspectQuestionInWeights(q);
 }
 
@@ -1580,6 +1766,318 @@ function renderAllLayersGrid() {
       drawMatrixCanvas(c, W[k], tW, tH, "diverging");
     });
   });
+}
+
+// ===================== LIVE REAL LLM TOP-10 PREDICTOR =====================
+const WORKER_SOURCE = `
+import { AutoTokenizer, AutoModelForCausalLM, Tensor } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+
+let tokenizer = null;
+let model = null;
+let loadedModelId = null;
+let stopRequested = false;
+
+function topKSoftmax(logitsSlice, temperature, k = 10) {
+  const vocabSize = logitsSlice.length;
+  let maxLogit = -Infinity;
+  for (let i = 0; i < vocabSize; i++) {
+    if (logitsSlice[i] > maxLogit) maxLogit = logitsSlice[i];
+  }
+  const temp = temperature > 0.05 ? temperature : 1.0;
+  const probs = new Float32Array(vocabSize);
+  let sumExp = 0;
+  for (let i = 0; i < vocabSize; i++) {
+    const e = Math.exp((logitsSlice[i] - maxLogit) / temp);
+    probs[i] = e;
+    sumExp += e;
+  }
+  const invSum = 1.0 / (sumExp || 1e-12);
+  const top = [];
+  for (let i = 0; i < vocabSize; i++) {
+    const p = probs[i] * invSum;
+    if (top.length < k || p > top[top.length - 1].prob) {
+      top.push({ id: i, prob: p, logit: logitsSlice[i] });
+      top.sort((a, b) => b.prob - a.prob);
+      if (top.length > k) top.pop();
+    }
+  }
+
+  let chosenId = top[0].id;
+  if (temperature > 0.05) {
+    // Sample from top-40 / top-10 weighted distribution for crisp, coherent live demo
+    const poolSize = Math.min(top.length, 10);
+    let poolSum = 0;
+    for (let i = 0; i < poolSize; i++) poolSum += top[i].prob;
+    let r = Math.random() * poolSum;
+    for (let i = 0; i < poolSize; i++) {
+      r -= top[i].prob;
+      if (r <= 0) { chosenId = top[i].id; break; }
+    }
+  }
+  return { top, chosenId };
+}
+
+self.onmessage = async (event) => {
+  const msg = event.data;
+  if (msg.type === "stop") {
+    stopRequested = true;
+    return;
+  }
+
+  if (msg.type === "load") {
+    const { modelId, devicePref } = msg;
+    try {
+      self.postMessage({ type: "status", text: "Loading tokenizer..." });
+      tokenizer = await AutoTokenizer.from_pretrained(modelId, {
+        progress_callback: (p) => self.postMessage({ type: "progress", data: p })
+      });
+
+      const hasWebGPU = typeof navigator !== "undefined" && !!navigator.gpu;
+      const targetDevice = devicePref === "auto" ? (hasWebGPU ? "webgpu" : "wasm") : devicePref;
+      const tryLoad = async (dev, dtype) => {
+        self.postMessage({ type: "status", text: "Loading " + modelId + " (" + dev.toUpperCase() + ", " + dtype + ")..." });
+        return await AutoModelForCausalLM.from_pretrained(modelId, {
+          device: dev,
+          dtype,
+          progress_callback: (p) => self.postMessage({ type: "progress", data: p })
+        });
+      };
+
+      let activeDevice = targetDevice;
+      try {
+        model = await tryLoad(targetDevice, targetDevice === "webgpu" ? "q4" : "q8");
+      } catch (err) {
+        if (targetDevice === "webgpu") {
+          activeDevice = "wasm";
+          self.postMessage({ type: "status", text: "WebGPU unavailable, falling back to WASM (q8)..." });
+          model = await tryLoad("wasm", "q8");
+        } else {
+          throw err;
+        }
+      }
+
+      loadedModelId = modelId;
+      self.postMessage({ type: "loaded", modelId, device: activeDevice });
+    } catch (err) {
+      self.postMessage({ type: "error", message: String(err?.message || err) });
+    }
+    return;
+  }
+
+  if (msg.type === "generate") {
+    if (!model || !tokenizer) {
+      self.postMessage({ type: "error", message: "Model not loaded yet." });
+      return;
+    }
+    stopRequested = false;
+    const { prompt, maxNewTokens, temperature } = msg;
+    try {
+      const encoded = tokenizer(prompt);
+      let ids = Array.from(encoded.input_ids.data, x => BigInt(x));
+      const eosId = tokenizer.eos_token_id !== undefined && tokenizer.eos_token_id !== null
+        ? BigInt(tokenizer.eos_token_id)
+        : null;
+
+      for (let step = 0; step < maxNewTokens; step++) {
+        if (stopRequested) break;
+        const t0 = performance.now();
+        const seqLen = ids.length;
+        const inputIdsTensor = new Tensor("int64", BigInt64Array.from(ids), [1, seqLen]);
+        const attnMaskTensor = new Tensor("int64", BigInt64Array.from({ length: seqLen }, () => 1n), [1, seqLen]);
+
+        const output = await model({ input_ids: inputIdsTensor, attention_mask: attnMaskTensor });
+        const logits = output.logits;
+        const vocabSize = logits.dims[logits.dims.length - 1];
+        const offset = logits.data.length - vocabSize;
+        const lastLogits = logits.data.subarray(offset, offset + vocabSize);
+
+        const { top, chosenId } = topKSoftmax(lastLogits, temperature, 10);
+        const top10 = top.map(item => ({
+          id: item.id,
+          token: tokenizer.decode([item.id], { skip_special_tokens: false }),
+          prob: item.prob,
+          logit: item.logit
+        }));
+        const chosenEntry = top10.find(x => x.id === chosenId) || top10[0];
+        const dtMs = Math.max(1, performance.now() - t0);
+
+        ids.push(BigInt(chosenId));
+        self.postMessage({
+          type: "step",
+          step: step + 1,
+          chosen: chosenEntry,
+          top10,
+          tokPerSec: 1000 / dtMs
+        });
+
+        if (eosId !== null && BigInt(chosenId) === eosId) break;
+      }
+      self.postMessage({ type: "done" });
+    } catch (err) {
+      self.postMessage({ type: "error", message: String(err?.message || err) });
+    }
+  }
+};
+`;
+
+let llmWorker = null;
+let llmState = {
+  loaded: false,
+  generating: false,
+  prompt: "",
+  steps: [],
+  selectedStepIdx: -1
+};
+
+function ensureLlmWorker() {
+  if (llmWorker) return llmWorker;
+  const blob = new Blob([WORKER_SOURCE], { type: "text/javascript" });
+  const url = URL.createObjectURL(blob);
+  llmWorker = new Worker(url, { type: "module" });
+  llmWorker.onmessage = (e) => {
+    const msg = e.data;
+    if (msg.type === "status") {
+      document.getElementById("llmStatusPill").textContent = msg.text;
+    } else if (msg.type === "progress") {
+      const p = msg.data;
+      const wrap = document.getElementById("llmProgressWrap");
+      const bar = document.getElementById("llmProgressBar");
+      const txt = document.getElementById("llmProgressText");
+      wrap.style.display = "block";
+      if (p.status === "progress" && typeof p.progress === "number") {
+        bar.style.width = `${Math.min(100, p.progress).toFixed(1)}%`;
+        txt.textContent = `Downloading ${p.file || "weights"}: ${p.progress.toFixed(1)}%`;
+      } else if (p.status === "done") {
+        txt.textContent = `Cached ${p.file || "file"}`;
+      }
+    } else if (msg.type === "loaded") {
+      llmState.loaded = true;
+      document.getElementById("llmProgressBar").style.width = "100%";
+      document.getElementById("llmStatusPill").textContent = `Ready · ${msg.modelId.split("/")[1]} (${msg.device.toUpperCase()})`;
+      document.getElementById("llmProgressText").textContent = "Model weights loaded & cached. Enter a prompt and click ▶ Run.";
+      document.getElementById("btnLoadModel").disabled = false;
+      document.getElementById("btnLoadModel").textContent = "Reload Model";
+    } else if (msg.type === "step") {
+      llmState.steps.push(msg);
+      llmState.selectedStepIdx = llmState.steps.length - 1;
+      document.getElementById("llmSpeedPill").textContent = `${msg.tokPerSec.toFixed(1)} tok/s`;
+      renderLiveOutput();
+      renderTop10Panel(llmState.selectedStepIdx);
+    } else if (msg.type === "done") {
+      llmState.generating = false;
+      document.getElementById("btnRunLive").disabled = false;
+      document.getElementById("btnStepLive").disabled = false;
+      document.getElementById("btnStopLive").disabled = true;
+    } else if (msg.type === "error") {
+      llmState.generating = false;
+      document.getElementById("btnLoadModel").disabled = false;
+      document.getElementById("btnRunLive").disabled = false;
+      document.getElementById("btnStepLive").disabled = false;
+      document.getElementById("btnStopLive").disabled = true;
+      document.getElementById("llmStatusPill").textContent = `Error: ${msg.message}`;
+    }
+  };
+  return llmWorker;
+}
+
+function loadRealModel() {
+  const modelId = document.getElementById("llmModelSelect").value;
+  const devicePref = document.getElementById("llmDeviceSelect").value;
+  document.getElementById("btnLoadModel").disabled = true;
+  document.getElementById("llmProgressWrap").style.display = "block";
+  document.getElementById("llmProgressBar").style.width = "5%";
+  ensureLlmWorker().postMessage({ type: "load", modelId, devicePref });
+}
+
+function setLivePrompt(text) {
+  document.getElementById("livePromptInput").value = text;
+}
+
+function startGeneration(maxNewTokens, appendToExisting = false) {
+  if (!llmState.loaded) {
+    alert("Please click 'Load Real Model Weights' first (one-time browser download, then cached).");
+    return;
+  }
+  if (llmState.generating) return;
+
+  const basePrompt = document.getElementById("livePromptInput").value;
+  if (!appendToExisting) {
+    llmState.prompt = basePrompt;
+    llmState.steps = [];
+    llmState.selectedStepIdx = -1;
+    renderLiveOutput();
+  }
+  const fullPrompt = llmState.prompt + llmState.steps.map(s => s.chosen.token).join("");
+  const temperature = parseFloat(document.getElementById("liveTemp").value);
+
+  llmState.generating = true;
+  document.getElementById("btnRunLive").disabled = true;
+  document.getElementById("btnStepLive").disabled = true;
+  document.getElementById("btnStopLive").disabled = false;
+
+  ensureLlmWorker().postMessage({
+    type: "generate",
+    prompt: fullPrompt,
+    maxNewTokens,
+    temperature
+  });
+}
+
+function runLiveGeneration() {
+  const maxNewTokens = parseInt(document.getElementById("liveMaxTokens").value, 10) || 24;
+  startGeneration(maxNewTokens, false);
+}
+
+function stepLiveGeneration() {
+  const append = llmState.steps.length > 0 && llmState.prompt === document.getElementById("livePromptInput").value;
+  startGeneration(1, append);
+}
+
+function stopLiveGeneration() {
+  if (llmWorker) llmWorker.postMessage({ type: "stop" });
+}
+
+function formatTokenVisual(tok) {
+  return escapeHtml(tok).replace(/ /g, "␣").replace(/\n/g, "↵");
+}
+
+function renderLiveOutput() {
+  const box = document.getElementById("genOutputBox");
+  const chips = llmState.steps.map((s, idx) => {
+    const p = s.chosen.prob;
+    const cls = p >= 0.50 ? "prob-high" : (p >= 0.15 ? "prob-mid" : "prob-low");
+    const sel = idx === llmState.selectedStepIdx ? "selected" : "";
+    return `<span class="gen-tok ${cls} ${sel}" onclick="selectLiveStep(${idx})" title="Step ${s.step} · ${(p * 100).toFixed(1)}%">${escapeHtml(s.chosen.token)}</span>`;
+  }).join("");
+  box.innerHTML = `<span class="gen-prompt-span">${escapeHtml(llmState.prompt)}</span>${chips}`;
+}
+
+function selectLiveStep(idx) {
+  llmState.selectedStepIdx = idx;
+  renderLiveOutput();
+  renderTop10Panel(idx);
+}
+
+function renderTop10Panel(idx) {
+  const stepObj = llmState.steps[idx];
+  if (!stepObj) return;
+  document.getElementById("top10StepPill").textContent =
+    `Step ${stepObj.step} · Chosen: "${stepObj.chosen.token}" (${(stepObj.chosen.prob * 100).toFixed(2)}%)`;
+
+  const maxProb = Math.max(0.01, stepObj.top10[0]?.prob || 1);
+  document.getElementById("top10List").innerHTML = stepObj.top10.map((cand, rankIdx) => {
+    const isChosen = cand.id === stepObj.chosen.id;
+    const pct = cand.prob * 100;
+    const barW = Math.min(100, (cand.prob / maxProb) * 100);
+    return `
+      <div class="top10-row ${isChosen ? "chosen" : ""}">
+        <span class="top10-rank">#${rankIdx + 1}</span>
+        <span class="top10-tok" title="id:${cand.id}">${formatTokenVisual(cand.token)}</span>
+        <div class="top10-bar-track"><div class="top10-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+        <span class="top10-prob">${pct.toFixed(2)}%</span>
+        <span class="top10-logit">${cand.logit.toFixed(2)}</span>
+      </div>`;
+  }).join("");
 }
 
 // Init
