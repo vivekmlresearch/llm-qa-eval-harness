@@ -1,0 +1,23 @@
+name: QA Eval Harness
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -e .
+      - name: Validate criteria & run tests
+        run: |
+          qa-eval validate-criteria
+          python3 -m unittest discover -s tests -v
+      - name: Run sample evaluation
+        run: qa-eval run --dataset examples/sample_qa_dataset.json --output-dir eval_output

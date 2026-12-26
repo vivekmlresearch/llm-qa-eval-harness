@@ -1,0 +1,106 @@
+[
+  {
+    "id": "qa-001",
+    "question": "What is the standard refund window for annual subscriptions?",
+    "reference_answer": "Annual subscriptions can be refunded within 30 days of purchase for a full refund.",
+    "model_answer": "Annual subscriptions are eligible for a full refund within 30 days of purchase.",
+    "retrieved_passages": [
+      {
+        "id": "doc-billing-01",
+        "title": "Subscription Refund Policy",
+        "text": "Customers on annual plans may request a full refund within 30 days of the initial purchase date. Monthly plans are non-refundable after renewal."
+      }
+    ]
+  },
+  {
+    "id": "qa-002",
+    "question": "How many API requests per minute are allowed on the Pro tier?",
+    "reference_answer": "The Pro tier allows up to 600 API requests per minute.",
+    "model_answer": "The Pro tier allows up to 1200 API requests per minute with burst scaling.",
+    "retrieved_passages": [
+      {
+        "id": "doc-api-04",
+        "title": "API Rate Limits",
+        "text": "Free tier accounts are limited to 60 requests per minute. Pro tier accounts allow up to 600 API requests per minute. Enterprise limits are custom."
+      }
+    ]
+  },
+  {
+    "id": "qa-003",
+    "question": "What uptime SLA is guaranteed for Enterprise customers and how are credits issued?",
+    "reference_answer": "Enterprise customers receive a 99.99% uptime SLA, and service credits are automatically applied to the next monthly invoice if uptime falls below target.",
+    "model_answer": "Enterprise customers receive a 99.99% uptime SLA.",
+    "retrieved_passages": [
+      {
+        "id": "doc-sla-02",
+        "title": "Enterprise SLA Terms",
+        "text": "Enterprise plans include a 99.99% monthly uptime SLA. If availability drops below 99.99%, service credits are automatically applied to the next monthly invoice."
+      }
+    ]
+  },
+  {
+    "id": "qa-004",
+    "question": "How do I configure SSO with Okta using SAML 2.0?",
+    "reference_answer": "Upload your Okta IdP metadata XML in Admin Settings > Security > SAML SSO and set the ACS URL to https://app.example.com/sso/acs.",
+    "model_answer": "You can reset your account password from the Profile page and enable SMS two-factor authentication.",
+    "retrieved_passages": [
+      {
+        "id": "doc-auth-09",
+        "title": "Password Reset & SMS 2FA",
+        "text": "To reset your password, navigate to the Profile page and click Change Password. Users may also enable SMS two-factor authentication under Account Security."
+      }
+    ]
+  },
+  {
+    "id": "qa-005",
+    "question": "What encryption standard is used for data at rest?",
+    "reference_answer": "All customer data at rest is encrypted using AES-256.",
+    "model_answer": "I cannot answer this question because I do not have enough information in my context.",
+    "retrieved_passages": [
+      {
+        "id": "doc-sec-01",
+        "title": "Security Architecture",
+        "text": "All customer databases, backups, and object storage buckets are encrypted at rest using AES-256 and in transit using TLS 1.3."
+      }
+    ]
+  },
+  {
+    "id": "qa-006",
+    "question": "What is the maximum file upload size for attachments?",
+    "reference_answer": "Attachments can be up to 25 MB per file.",
+    "model_answer": "Attachments can be up to 25 MB per file, and up to 10 files can be attached per message.",
+    "retrieved_passages": [
+      {
+        "id": "doc-files-03",
+        "title": "Attachment Limits",
+        "text": "Users can upload attachments up to 25 MB per file. Video files over 25 MB should be shared via external links."
+      }
+    ]
+  },
+  {
+    "id": "qa-007",
+    "question": "Which regions are supported for EU data residency?",
+    "reference_answer": "EU data residency is supported in Frankfurt (eu-central-1) and Dublin (eu-west-1).",
+    "model_answer": "EU data residency is supported in Frankfurt (eu-central-1) and Dublin (eu-west-1).",
+    "retrieved_passages": [
+      {
+        "id": "doc-res-05",
+        "title": "Data Residency Regions",
+        "text": "Customers requiring EU data residency can host workspaces in Frankfurt (eu-central-1) or Dublin (eu-west-1)."
+      }
+    ]
+  },
+  {
+    "id": "qa-008",
+    "question": "How long are audit logs retained on the Business plan?",
+    "reference_answer": "Audit logs are retained for 365 days on the Business plan.",
+    "model_answer": "I'm unable to provide the audit log retention period as it is not available.",
+    "retrieved_passages": [
+      {
+        "id": "doc-audit-02",
+        "title": "Audit Log Retention",
+        "text": "Starter plans retain audit logs for 30 days. Business plans retain audit logs for 365 days, and Enterprise plans support custom retention up to 7 years."
+      }
+    ]
+  }
+]

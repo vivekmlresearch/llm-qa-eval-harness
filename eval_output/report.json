@@ -1,0 +1,304 @@
+{
+  "run_id": "ea597bb231",
+  "timestamp": "2026-12-26T18:29:21.943657+00:00",
+  "model_name": "gpt-4o-mini",
+  "prompt_version": "v1",
+  "judge_name": "local-heuristic",
+  "criteria_version": "1.0.0",
+  "criteria_hash": "02f88ad643d3",
+  "cases": [
+    {
+      "test_case_id": "qa-001",
+      "question": "What is the standard refund window for annual subscriptions?",
+      "reference_answer": "Annual subscriptions can be refunded within 30 days of purchase for a full refund.",
+      "model_answer": "Annual subscriptions are eligible for a full refund within 30 days of purchase.",
+      "retrieved_passages": [
+        {
+          "id": "doc-billing-01",
+          "title": "Subscription Refund Policy",
+          "text": "Customers on annual plans may request a full refund within 30 days of the initial purchase date. Monthly plans are non-refundable after renewal.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 0.8889,
+        "relevance": 0.88,
+        "completeness": 0.9222,
+        "overall": 0.8962
+      },
+      "is_low_scoring": false,
+      "low_scoring_metrics": [],
+      "failure_explanation": null,
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-002",
+      "question": "How many API requests per minute are allowed on the Pro tier?",
+      "reference_answer": "The Pro tier allows up to 600 API requests per minute.",
+      "model_answer": "The Pro tier allows up to 1200 API requests per minute with burst scaling.",
+      "retrieved_passages": [
+        {
+          "id": "doc-api-04",
+          "title": "API Rate Limits",
+          "text": "Free tier accounts are limited to 60 requests per minute. Pro tier accounts allow up to 600 API requests per minute. Enterprise limits are custom.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 0.0,
+        "relevance": 0.9563,
+        "completeness": 0.6125,
+        "overall": 0.4706
+      },
+      "is_low_scoring": true,
+      "low_scoring_metrics": [
+        "faithfulness",
+        "completeness"
+      ],
+      "failure_explanation": {
+        "failure_type": "hallucination",
+        "offending_answer_span": "The Pro tier allows up to 1200 API requests per minute with burst scaling.",
+        "answer_span_start": 0,
+        "answer_span_end": 74,
+        "linked_passage_id": "doc-api-04",
+        "linked_passage_title": "API Rate Limits",
+        "linked_passage_quote": "Pro tier accounts allow up to 600 API requests per minute.",
+        "explanation": "The quoted answer span makes claims not supported by the retrieved passages (sentence grounding 15%). Unsupported values: 1200."
+      },
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-003",
+      "question": "What uptime SLA is guaranteed for Enterprise customers and how are credits issued?",
+      "reference_answer": "Enterprise customers receive a 99.99% uptime SLA, and service credits are automatically applied to the next monthly invoice if uptime falls below target.",
+      "model_answer": "Enterprise customers receive a 99.99% uptime SLA.",
+      "retrieved_passages": [
+        {
+          "id": "doc-sla-02",
+          "title": "Enterprise SLA Terms",
+          "text": "Enterprise plans include a 99.99% monthly uptime SLA. If availability drops below 99.99%, service credits are automatically applied to the next monthly invoice.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 0.8333,
+        "relevance": 0.483,
+        "completeness": 0.5625,
+        "overall": 0.647
+      },
+      "is_low_scoring": true,
+      "low_scoring_metrics": [
+        "relevance",
+        "completeness"
+      ],
+      "failure_explanation": {
+        "failure_type": "missing_context",
+        "offending_answer_span": "Enterprise customers receive a 99.99% uptime SLA.",
+        "answer_span_start": 0,
+        "answer_span_end": 49,
+        "linked_passage_id": "doc-sla-02",
+        "linked_passage_title": "Enterprise SLA Terms",
+        "linked_passage_quote": "If availability drops below 99.99%, service credits are automatically applied to the next monthly invoice.",
+        "explanation": "The retrieved passage contains required facts that were omitted from the answer (missing concepts: applied, automatically, below, credits, falls, invoice)."
+      },
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-004",
+      "question": "How do I configure SSO with Okta using SAML 2.0?",
+      "reference_answer": "Upload your Okta IdP metadata XML in Admin Settings > Security > SAML SSO and set the ACS URL to https://app.example.com/sso/acs.",
+      "model_answer": "You can reset your account password from the Profile page and enable SMS two-factor authentication.",
+      "retrieved_passages": [
+        {
+          "id": "doc-auth-09",
+          "title": "Password Reset & SMS 2FA",
+          "text": "To reset your password, navigate to the Profile page and click Change Password. Users may also enable SMS two-factor authentication under Account Security.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "relevance": 0.0,
+        "completeness": 0.3,
+        "overall": 0.49
+      },
+      "is_low_scoring": true,
+      "low_scoring_metrics": [
+        "relevance",
+        "completeness"
+      ],
+      "failure_explanation": {
+        "failure_type": "wrong_retrieval",
+        "offending_answer_span": "You can reset your account password from the Profile page and enable SMS two-factor authentication.",
+        "answer_span_start": 0,
+        "answer_span_end": 99,
+        "linked_passage_id": "doc-auth-09",
+        "linked_passage_title": "Password Reset & SMS 2FA",
+        "linked_passage_quote": "To reset your password, navigate to the Profile page and click Change Password.",
+        "explanation": "Retrieved passages lacked the information needed to answer the question (reference coverage 7%), leading to an off-target or unsupported answer."
+      },
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-005",
+      "question": "What encryption standard is used for data at rest?",
+      "reference_answer": "All customer data at rest is encrypted using AES-256.",
+      "model_answer": "I cannot answer this question because I do not have enough information in my context.",
+      "retrieved_passages": [
+        {
+          "id": "doc-sec-01",
+          "title": "Security Architecture",
+          "text": "All customer databases, backups, and object storage buckets are encrypted at rest using AES-256 and in transit using TLS 1.3.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 0.9,
+        "relevance": 0.35,
+        "completeness": 0.1,
+        "overall": 0.495
+      },
+      "is_low_scoring": true,
+      "low_scoring_metrics": [
+        "relevance",
+        "completeness"
+      ],
+      "failure_explanation": {
+        "failure_type": "refusal",
+        "offending_answer_span": "I cannot answer this question because I do not have enough information in my context.",
+        "answer_span_start": 0,
+        "answer_span_end": 85,
+        "linked_passage_id": "doc-sec-01",
+        "linked_passage_title": "Security Architecture",
+        "linked_passage_quote": "All customer databases, backups, and object storage buckets are encrypted at rest using AES-256 and in transit using TLS 1.3.",
+        "explanation": "The model refused or declined to answer despite the reference expecting a substantive response. Relevant information was present in passage 'doc-sec-01'."
+      },
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-006",
+      "question": "What is the maximum file upload size for attachments?",
+      "reference_answer": "Attachments can be up to 25 MB per file.",
+      "model_answer": "Attachments can be up to 25 MB per file, and up to 10 files can be attached per message.",
+      "retrieved_passages": [
+        {
+          "id": "doc-files-03",
+          "title": "Attachment Limits",
+          "text": "Users can upload attachments up to 25 MB per file. Video files over 25 MB should be shared via external links.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 0.0667,
+        "relevance": 0.67,
+        "completeness": 1.0,
+        "overall": 0.5277
+      },
+      "is_low_scoring": true,
+      "low_scoring_metrics": [
+        "faithfulness",
+        "relevance"
+      ],
+      "failure_explanation": {
+        "failure_type": "hallucination",
+        "offending_answer_span": "Attachments can be up to 25 MB per file, and up to 10 files can be attached per message.",
+        "answer_span_start": 0,
+        "answer_span_end": 88,
+        "linked_passage_id": "doc-files-03",
+        "linked_passage_title": "Attachment Limits",
+        "linked_passage_quote": "Users can upload attachments up to 25 MB per file.",
+        "explanation": "The quoted answer span makes claims not supported by the retrieved passages (sentence grounding 22%). Unsupported values: 10."
+      },
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-007",
+      "question": "Which regions are supported for EU data residency?",
+      "reference_answer": "EU data residency is supported in Frankfurt (eu-central-1) and Dublin (eu-west-1).",
+      "model_answer": "EU data residency is supported in Frankfurt (eu-central-1) and Dublin (eu-west-1).",
+      "retrieved_passages": [
+        {
+          "id": "doc-res-05",
+          "title": "Data Residency Regions",
+          "text": "Customers requiring EU data residency can host workspaces in Frankfurt (eu-central-1) or Dublin (eu-west-1).",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "completeness": 1.0,
+        "overall": 1.0
+      },
+      "is_low_scoring": false,
+      "low_scoring_metrics": [],
+      "failure_explanation": null,
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    },
+    {
+      "test_case_id": "qa-008",
+      "question": "How long are audit logs retained on the Business plan?",
+      "reference_answer": "Audit logs are retained for 365 days on the Business plan.",
+      "model_answer": "I'm unable to provide the audit log retention period as it is not available.",
+      "retrieved_passages": [
+        {
+          "id": "doc-audit-02",
+          "title": "Audit Log Retention",
+          "text": "Starter plans retain audit logs for 30 days. Business plans retain audit logs for 365 days, and Enterprise plans support custom retention up to 7 years.",
+          "source": null
+        }
+      ],
+      "scores": {
+        "faithfulness": 0.9,
+        "relevance": 0.35,
+        "completeness": 0.1,
+        "overall": 0.495
+      },
+      "is_low_scoring": true,
+      "low_scoring_metrics": [
+        "relevance",
+        "completeness"
+      ],
+      "failure_explanation": {
+        "failure_type": "refusal",
+        "offending_answer_span": "I'm unable to provide the audit log retention period as it is not available.",
+        "answer_span_start": 0,
+        "answer_span_end": 76,
+        "linked_passage_id": "doc-audit-02",
+        "linked_passage_title": "Audit Log Retention",
+        "linked_passage_quote": "Business plans retain audit logs for 365 days, and Enterprise plans support custom retention up to 7 years.",
+        "explanation": "The model refused or declined to answer despite the reference expecting a substantive response. Relevant information was present in passage 'doc-audit-02'."
+      },
+      "criteria_version": "1.0.0",
+      "criteria_hash": "02f88ad643d3"
+    }
+  ],
+  "summary": {
+    "total_cases": 8,
+    "low_scoring_cases": 6,
+    "pass_rate": 0.25,
+    "avg_faithfulness": 0.6986,
+    "avg_relevance": 0.5862,
+    "avg_completeness": 0.5746,
+    "avg_overall": 0.6277,
+    "failure_counts": {
+      "hallucination": 2,
+      "missing_context": 1,
+      "wrong_retrieval": 1,
+      "refusal": 2
+    },
+    "most_common_failure_mode": "hallucination",
+    "most_common_failure_count": 2,
+    "tied_most_common_modes": [
+      "hallucination",
+      "refusal"
+    ]
+  }
+}

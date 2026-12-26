@@ -1,0 +1,27 @@
+{
+  "version": "1.1.0",
+  "description": "Stricter faithfulness & completeness criteria: raises faithfulness_min to 0.75 and weight to 0.45.",
+  "thresholds": {
+    "overall_min": 0.72,
+    "faithfulness_min": 0.75,
+    "relevance_min": 0.70,
+    "completeness_min": 0.70
+  },
+  "weights": {
+    "faithfulness": 0.45,
+    "relevance": 0.25,
+    "completeness": 0.30
+  },
+  "rubrics": {
+    "faithfulness": "Strict grounding check: every factual claim, figure, and entity in the model answer must be explicitly supported by the retrieved passages. Any ungrounded claim penalizes faithfulness sharply.",
+    "relevance": "Measures whether the model answer directly and concisely addresses the user's question without extraneous filler or topic drift.",
+    "completeness": "Measures whether the model answer includes all essential facts, conditions, and nuances present in the reference answer."
+  },
+  "failure_definitions": {
+    "hallucination": "The answer asserts claims, numbers, entities, or causal links that contradict or are not supported by the retrieved passages.",
+    "missing_context": "The retrieved passages are relevant to the question, but the answer omits key facts required by the reference answer.",
+    "wrong_retrieval": "The retrieved passages do not contain the information needed to answer the question, causing an off-topic or unsupported response.",
+    "refusal": "The model declines to answer, hedges excessively, or claims insufficient information even when the question should be answered."
+  },
+  "judge_prompt_template": "You are an expert QA evaluator using Criteria v{version} (strict faithfulness).\n\nRubrics:\n- Faithfulness: {faithfulness_rubric}\n- Relevance: {relevance_rubric}\n- Completeness: {completeness_rubric}\n\nFailure Types:\n- hallucination: {hallucination_def}\n- missing_context: {missing_context_def}\n- wrong_retrieval: {wrong_retrieval_def}\n- refusal: {refusal_def}\n\nQuestion: {question}\nReference Answer: {reference_answer}\nRetrieved Passages:\n{passages_block}\nModel Answer: {model_answer}\n\nReturn strict JSON with keys: faithfulness (0-1), relevance (0-1), completeness (0-1), failure_type (null or one of hallucination, missing_context, wrong_retrieval, refusal), offending_answer_span (exact substring from Model Answer), linked_passage_id (passage id or null), linked_passage_quote (exact excerpt from passage or null), explanation (string)."
+}

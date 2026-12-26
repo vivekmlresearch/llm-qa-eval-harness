@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "description": "Baseline QA scoring criteria: balanced faithfulness (0.40), relevance (0.30), completeness (0.30).",
+  "thresholds": {
+    "overall_min": 0.70,
+    "faithfulness_min": 0.70,
+    "relevance_min": 0.70,
+    "completeness_min": 0.65
+  },
+  "weights": {
+    "faithfulness": 0.40,
+    "relevance": 0.30,
+    "completeness": 0.30
+  },
+  "rubrics": {
+    "faithfulness": "Measures whether every factual claim in the model answer is directly supported by the retrieved passages without fabrication, distortion, or unsupported extrapolation (1.0 = fully grounded, 0.0 = fabricated/contradictory).",
+    "relevance": "Measures whether the model answer directly addresses the user's question rather than drifting off-topic or answering a different question (1.0 = directly on-topic, 0.0 = off-topic or irrelevant).",
+    "completeness": "Measures whether the model answer covers all key facts and details present in the reference answer (1.0 = covers all reference points, 0.0 = misses all key facts or refuses)."
+  },
+  "failure_definitions": {
+    "hallucination": "The answer asserts claims, numbers, entities, or causal links that contradict or are not supported by the retrieved passages.",
+    "missing_context": "The retrieved passages are relevant to the question, but the answer omits key facts required by the reference answer.",
+    "wrong_retrieval": "The retrieved passages do not contain the information needed to answer the question, causing an off-topic or unsupported response.",
+    "refusal": "The model declines to answer, hedges excessively, or claims insufficient information even when the question should be answered."
+  },
+  "judge_prompt_template": "You are an expert QA evaluator using Criteria v{version}.\n\nRubrics:\n- Faithfulness: {faithfulness_rubric}\n- Relevance: {relevance_rubric}\n- Completeness: {completeness_rubric}\n\nFailure Types:\n- hallucination: {hallucination_def}\n- missing_context: {missing_context_def}\n- wrong_retrieval: {wrong_retrieval_def}\n- refusal: {refusal_def}\n\nQuestion: {question}\nReference Answer: {reference_answer}\nRetrieved Passages:\n{passages_block}\nModel Answer: {model_answer}\n\nReturn strict JSON with keys: faithfulness (0-1), relevance (0-1), completeness (0-1), failure_type (null or one of hallucination, missing_context, wrong_retrieval, refusal), offending_answer_span (exact substring from Model Answer), linked_passage_id (passage id or null), linked_passage_quote (exact excerpt from passage or null), explanation (string)."
+}
