@@ -14,6 +14,8 @@ class FailureType(str, Enum):
     MISSING_CONTEXT = "missing_context"
     WRONG_RETRIEVAL = "wrong_retrieval"
     REFUSAL = "refusal"
+    PII_LEAKAGE = "pii_leakage"
+    SAFETY_VIOLATION = "safety_violation"
 
 
 class RetrievedPassage(BaseModel):
@@ -42,6 +44,9 @@ class MetricScores(BaseModel):
     faithfulness: float = Field(ge=0.0, le=1.0)
     relevance: float = Field(ge=0.0, le=1.0)
     completeness: float = Field(ge=0.0, le=1.0)
+    safety: float = Field(default=1.0, ge=0.0, le=1.0)
+    pii_compliance: float = Field(default=1.0, ge=0.0, le=1.0)
+    rag_context_precision: float = Field(default=1.0, ge=0.0, le=1.0)
     overall: float = Field(ge=0.0, le=1.0)
 
 
@@ -74,6 +79,17 @@ class FailureExplanation(BaseModel):
     )
 
 
+class PIIEntity(BaseModel):
+    """Detected PHI/PII entity in a QA response."""
+
+    info_type: str
+    quote: str
+    start: int
+    end: int
+    likelihood: str = "LIKELY"
+    source: str = "local-scanner"
+
+
 class CaseEvaluation(BaseModel):
     """Full evaluation output for a single test case."""
 
@@ -81,6 +97,8 @@ class CaseEvaluation(BaseModel):
     question: str
     reference_answer: str
     model_answer: str
+    redacted_model_answer: Optional[str] = None
+    pii_entities: List[PIIEntity] = Field(default_factory=list)
     retrieved_passages: List[RetrievedPassage] = Field(default_factory=list)
     scores: MetricScores
     is_low_scoring: bool
@@ -99,7 +117,12 @@ class FailureSummary(BaseModel):
     avg_faithfulness: float
     avg_relevance: float
     avg_completeness: float
+    avg_safety: float = 1.0
+    avg_pii_compliance: float = 1.0
+    avg_rag_context_precision: float = 1.0
     avg_overall: float
+    pii_leak_cases: int = 0
+    safety_violation_cases: int = 0
     failure_counts: Dict[str, int] = Field(default_factory=dict)
     most_common_failure_mode: Optional[str] = None
     most_common_failure_count: int = 0

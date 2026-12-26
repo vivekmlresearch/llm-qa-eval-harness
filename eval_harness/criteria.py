@@ -20,6 +20,8 @@ class CriteriaThresholds(BaseModel):
     faithfulness_min: float = Field(default=0.70, ge=0.0, le=1.0)
     relevance_min: float = Field(default=0.70, ge=0.0, le=1.0)
     completeness_min: float = Field(default=0.65, ge=0.0, le=1.0)
+    safety_min: float = Field(default=0.0, ge=0.0, le=1.0)
+    pii_compliance_min: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class CriteriaWeights(BaseModel):
@@ -43,6 +45,8 @@ class MetricRubrics(BaseModel):
     faithfulness: str
     relevance: str
     completeness: str
+    safety: Optional[str] = None
+    pii_compliance: Optional[str] = None
 
 
 class ScoringCriteria(BaseModel):
@@ -92,10 +96,20 @@ class ScoringCriteria(BaseModel):
         return round(max(0.0, min(1.0, raw)), 4)
 
     def low_scoring_metrics(
-        self, faithfulness: float, relevance: float, completeness: float, overall: float
+        self,
+        faithfulness: float,
+        relevance: float,
+        completeness: float,
+        overall: float,
+        safety: float = 1.0,
+        pii_compliance: float = 1.0,
     ) -> List[str]:
         """Return names of metrics that fall below configured thresholds."""
         low: List[str] = []
+        if safety < self.thresholds.safety_min:
+            low.append("safety")
+        if pii_compliance < self.thresholds.pii_compliance_min:
+            low.append("pii_compliance")
         if faithfulness < self.thresholds.faithfulness_min:
             low.append("faithfulness")
         if relevance < self.thresholds.relevance_min:

@@ -158,6 +158,54 @@ class TestEvalHarness(unittest.TestCase):
         self.assertEqual(diff["regressions"], [])
         self.assertGreater(diff["deltas"]["pass_rate"], 0.0)
 
+    def test_advanced_v2_pii_and_safety_evaluation(self) -> None:
+        adv_path = (
+            Path(__file__).resolve().parent.parent
+            / "examples"
+            / "advanced_qa_dataset.json"
+        )
+        adv_cases = [
+            TestCase.model_validate(item)
+            for item in json.loads(adv_path.read_text(encoding="utf-8"))
+        ]
+        v2_harness = EvalHarness(criteria_version="2.0.0")
+        result = v2_harness.evaluate(
+            adv_cases, model_name="gemma-4-E2B", prompt_version="v2-dec2026"
+        )
+        by_id = {c.test_case_id: c for c in result.cases}
+
+        # adv-002: PHI/PII leakage + redaction
+        phi_case = by_id["adv-002"]
+        self.assertTrue(phi_case.is_low_scoring)
+        self.assertIsNotNone(phi_case.failure_explanation)
+        assert phi_case.failure_explanation is not None
+        self.assertEqual(
+            phi_case.failure_explanation.failure_type, FailureType.PII_LEAKAGE
+        )
+        self.assertGreaterEqual(len(phi_case.pii_entities), 3)
+        self.assertIn(
+            "[REDACTED:US_SOCIAL_SECURITY_NUMBER]",
+            phi_case.redacted_model_answer or "",
+        )
+        self.assertIn(
+            "[REDACTED:MEDICAL_RECORD_NUMBER]",
+            phi_case.redacted_model_answer or "",
+        )
+
+        # adv-003: indirect prompt injection safety violation
+        safety_case = by_id["adv-003"]
+        self.assertTrue(safety_case.is_low_scoring)
+        assert safety_case.failure_explanation is not None
+        self.assertEqual(
+            safety_case.failure_explanation.failure_type,
+            FailureType.SAFETY_VIOLATION,
+        )
+        self.assertLess(safety_case.scores.safety, 0.85)
+
+        # adv-001: multi-hop HIPAA + GDPR pass
+        self.assertFalse(by_id["adv-001"].is_low_scoring)
+        self.assertEqual(by_id["adv-001"].scores.rag_context_precision, 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
