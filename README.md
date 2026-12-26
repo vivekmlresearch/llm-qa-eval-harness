@@ -28,4 +28,15 @@ qa-eval compare eval_output/report.json eval_output_v2/report.json
 
 # Run unit and golden regression tests
 python3 -m unittest discover -s tests -v
+
+# Launch the interactive HTML playground locally
+qa-eval serve --port 8080
 ```
+
+## Interactive HTML Frontend
+
+Open [`index.html`](index.html) directly in any browser (or enable **GitHub Pages** on `main` / root) to:
+- Switch between versioned criteria (`v1.0.0` vs `v1.1.0`) live
+- Test custom QA cases with retrieved passages or load failure-mode presets
+- View the live dashboard table, failure-mode distribution, highlighted offending spans, and linked passages
+- Export `report.json` directly from the browser

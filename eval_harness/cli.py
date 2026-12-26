@@ -169,3 +169,24 @@ def validate_criteria_cmd(criteria_dir: Optional[Path]) -> None:
     for ver in versions:
         c = registry.load(ver)
         click.echo(f"OK: v{c.version} (hash={c.content_hash()})")
+
+
+@cli.command("serve")
+@click.option("--host", default="127.0.0.1", show_default=True)
+@click.option("--port", default=8080, show_default=True, type=int)
+def serve_cmd(host: str, port: int) -> None:
+    """Serve the interactive HTML playground (index.html) locally."""
+    import functools
+    import http.server
+    import socketserver
+
+    root_dir = Path(__file__).resolve().parent.parent
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(root_dir)
+    )
+    with socketserver.TCPServer((host, port), handler) as httpd:
+        click.echo(f"Serving interactive QA Eval Playground at http://{host}:{port}/index.html")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            click.echo("\nShutting down.")

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LLM QA Evaluation Harness — Live Interactive Playground</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --pass: #22c55e;
+    --low: #ef4444;
+    --warn: #f59e0b;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 1360px; margin: 0 auto; padding: 20px 16px 48px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  select, input, textarea, button {
+    font: inherit;
+    color: var(--text);
+    border-radius: 8px;
+  }
+  select, input, textarea {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 8px 13px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  button:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: #082f49;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { color: #fca5a5; border-color: rgba(239,68,68,.4); }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .criteria-pill {
+    font-size: 12px;
+    color: var(--muted);
+    background: #0f172a;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .kpi-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi-value { font-size: 22px; font-weight: 700; margin-top: 5px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; }
+  .bar-label { width: 135px; font-size: 12px; font-family: ui-monospace, monospace; }
+  .bar-track { flex: 1; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+  .bar-hallucination { background: var(--low); }
+  .bar-missing_context { background: var(--warn); }
+  .bar-wrong_retrieval { background: var(--purple); }
+  .bar-refusal { background: var(--accent); }
+  .bar-val { width: 28px; text-align: right; font-size: 13px; font-weight: 600; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .field textarea { min-height: 76px; resize: vertical; }
+  .passage-editor {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .passage-row {
+    display: grid;
+    grid-template-columns: 120px 160px 1fr auto;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 760px) {
+    .passage-row { grid-template-columns: 1fr; }
+  }
+  .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+  .search-box { margin-left: auto; min-width: 220px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; background: #162032; font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-pass { background: rgba(34,197,94,.18); color: #4ade80; }
+  .badge-low { background: rgba(239,68,68,.18); color: #f87171; }
+  .badge-hallucination { background: rgba(239,68,68,.18); color: #fca5a5; }
+  .badge-missing_context { background: rgba(245,158,11,.18); color: #fcd34d; }
+  .badge-wrong_retrieval { background: rgba(168,85,247,.18); color: #d8b4fe; }
+  .badge-refusal { background: rgba(56,189,248,.18); color: #7dd3fc; }
+  .offending-span { background: rgba(239,68,68,.35); color: #fff; padding: 1px 4px; border-radius: 4px; }
+  .span-quote {
+    display: block;
+    color: #fca5a5;
+    font-size: 12px;
+    font-family: ui-monospace, monospace;
+    white-space: pre-wrap;
+  }
+  .quote-box { color: var(--muted); font-size: 12px; margin-top: 4px; font-style: italic; }
+  .passage-link { color: var(--accent); text-decoration: none; font-family: ui-monospace, monospace; font-size: 12px; }
+  .muted { color: var(--muted); }
+  details.case-details { margin-top: 6px; }
+  details.case-details summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 8px;
+  }
+  .passage-card {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .passage-card.linked { border-color: var(--accent); }
+  .live-preview {
+    margin-top: 14px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: none;
+  }
+  .live-preview.visible { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>LLM QA Evaluation Harness</h1>
+      <div class="subtitle">Interactive playground &amp; failure-diagnosis dashboard (faithfulness, relevance, completeness)</div>
+    </div>
+    <div class="header-controls">
+      <label for="criteriaSelect" class="muted" style="font-size:12px;">Criteria:</label>
+      <select id="criteriaSelect" onchange="onCriteriaChange()">
+        <option value="1.0.0">v1.0.0 (Baseline: 0.40/0.30/0.30)</option>
+        <option value="1.1.0">v1.1.0 (Strict Faithfulness: 0.45/0.25/0.30)</option>
+      </select>
+      <button onclick="exportReportJson()">Export Report JSON</button>
+      <button onclick="resetSampleCases()">Reset Samples</button>
+    </div>
+  </header>
+
+  <!-- KPI Summary -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Failure Mode Distribution -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Failure Mode Distribution</span>
+      <span class="criteria-pill" id="criteriaMeta"></span>
+    </div>
+    <div id="failureBars"></div>
+  </div>
+
+  <!-- Interactive Live Test Case Runner -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Test a QA Case Live</span>
+      <span class="muted" style="font-size:12px;">Score immediately or add to the dashboard table</span>
+    </div>
+
+    <div class="preset-bar">
+      <span class="muted" style="font-size:12px;align-self:center;">Load preset:</span>
+      <button class="btn-sm" onclick="loadPreset('pass')">Passing</button>
+      <button class="btn-sm" onclick="loadPreset('hallucination')">Hallucination</button>
+      <button class="btn-sm" onclick="loadPreset('missing_context')">Missing Context</button>
+      <button class="btn-sm" onclick="loadPreset('wrong_retrieval')">Wrong Retrieval</button>
+      <button class="btn-sm" onclick="loadPreset('refusal')">Refusal</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="inputId">Case ID</label>
+        <input id="inputId" type="text" value="qa-custom-01" />
+      </div>
+      <div class="field">
+        <label for="inputQuestion">Question</label>
+        <input id="inputQuestion" type="text" placeholder="Enter user question..." />
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-top:10px;">
+      <div class="field">
+        <label for="inputReference">Reference Answer</label>
+        <textarea id="inputReference" placeholder="Expected ground-truth answer..."></textarea>
+      </div>
+      <div class="field">
+        <label for="inputModelAnswer">Model Answer</label>
+        <textarea id="inputModelAnswer" placeholder="QA app generated answer..."></textarea>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <label style="font-size:12px;color:var(--muted);font-weight:600;">Retrieved Source Passages</label>
+        <button class="btn-sm" onclick="addPassageRow()">+ Add Passage</button>
+      </div>
+      <div class="passage-editor" id="passagesEditor"></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+      <button class="btn-primary" onclick="evaluateLiveForm(false)">Score Live</button>
+      <button onclick="evaluateLiveForm(true)">Score &amp; Add to Dashboard</button>
+    </div>
+
+    <div class="live-preview" id="livePreview"></div>
+  </div>
+
+  <!-- Dashboard Table -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Evaluation Dashboard Table</span>
+      <span class="muted" style="font-size:12px;" id="tableCount"></span>
+    </div>
+    <div class="controls">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('low', this)">Low-Scoring</button>
+      <button class="filter-btn" onclick="setFilter('hallucination', this)">Hallucination</button>
+      <button class="filter-btn" onclick="setFilter('missing_context', this)">Missing Context</button>
+      <button class="filter-btn" onclick="setFilter('wrong_retrieval', this)">Wrong Retrieval</button>
+      <button class="filter-btn" onclick="setFilter('refusal', this)">Refusal</button>
+      <input class="search-box" id="searchInput" type="search" placeholder="Search ID, question, span..." oninput="renderDashboard()" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Case</th>
+            <th>Question &amp; Details</th>
+            <th class="num">Faith</th>
+            <th class="num">Relev</th>
+            <th class="num">Compl</th>
+            <th class="num">Overall</th>
+            <th>Failure Mode</th>
+            <th>Offending Span</th>
+            <th>Linked Passage</th>
+            <th>Explanation</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="casesBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const CRITERIA = {
+  "1.0.0": {
+    version: "1.0.0",
+    hash: "02f88ad643d3",
+    thresholds: { overall_min: 0.70, faithfulness_min: 0.70, relevance_min: 0.70, completeness_min: 0.65 },
+    weights: { faithfulness: 0.40, relevance: 0.30, completeness: 0.30 }
+  },
+  "1.1.0": {
+    version: "1.1.0",
+    hash: "f0b599612060",
+    thresholds: { overall_min: 0.72, faithfulness_min: 0.75, relevance_min: 0.70, completeness_min: 0.70 },
+    weights: { faithfulness: 0.45, relevance: 0.25, completeness: 0.30 }
+  }
+};
+
+const STOPWORDS = new Set([
+  "a","an","and","are","as","at","be","been","being","by","can","could","did","do","does",
+  "for","from","had","has","have","he","her","here","hers","him","his","how","i","if","in",
+  "into","is","it","its","may","might","more","most","must","my","no","not","of","on","or",
+  "our","out","over","should","so","some","such","than","that","the","their","them","then",
+  "there","these","they","this","those","to","too","under","up","was","we","were","what",
+  "when","where","which","who","will","with","would","you","your"
+]);
+
+const REFUSAL_PATTERNS = [
+  /\b(?:i'm|i\s+am|i)\s+(?:cannot|can't|could not|couldn't|unable to|not able to)\s+(?:answer|provide|determine|find|verify|help|disclose|share)/i,
+  /\bi\s+(?:cannot|can't|could not|couldn't)\s+(?:answer|provide|determine|find|verify|help)/i,
+  /\bi\s+(?:do not|don't)\s+have\s+(?:enough|sufficient|any)\s+(?:information|context|details|data)/i,
+  /\b(?:not enough|insufficient)\s+(?:information|context|details)\s+(?:to answer|provided)/i,
+  /\bas an ai\b/i,
+  /\bno\s+(?:relevant\s+)?information\s+(?:is\s+)?(?:available|provided)\b/i
+];
+
+const SAMPLE_CASES = [
+  {
+    id: "qa-001",
+    question: "What is the standard refund window for annual subscriptions?",
+    reference_answer: "Annual subscriptions can be refunded within 30 days of purchase for a full refund.",
+    model_answer: "Annual subscriptions are eligible for a full refund within 30 days of purchase.",
+    retrieved_passages: [{ id: "doc-billing-01", title: "Subscription Refund Policy", text: "Customers on annual plans may request a full refund within 30 days of the initial purchase date. Monthly plans are non-refundable after renewal." }]
+  },
+  {
+    id: "qa-002",
+    question: "How many API requests per minute are allowed on the Pro tier?",
+    reference_answer: "The Pro tier allows up to 600 API requests per minute.",
+    model_answer: "The Pro tier allows up to 1200 API requests per minute with burst scaling.",
+    retrieved_passages: [{ id: "doc-api-04", title: "API Rate Limits", text: "Free tier accounts are limited to 60 requests per minute. Pro tier accounts allow up to 600 API requests per minute. Enterprise limits are custom." }]
+  },
+  {
+    id: "qa-003",
+    question: "What uptime SLA is guaranteed for Enterprise customers and how are credits issued?",
+    reference_answer: "Enterprise customers receive a 99.99% uptime SLA, and service credits are automatically applied to the next monthly invoice if uptime falls below target.",
+    model_answer: "Enterprise customers receive a 99.99% uptime SLA.",
+    retrieved_passages: [{ id: "doc-sla-02", title: "Enterprise SLA Terms", text: "Enterprise plans include a 99.99% monthly uptime SLA. If availability drops below 99.99%, service credits are automatically applied to the next monthly invoice." }]
+  },
+  {
+    id: "qa-004",
+    question: "How do I configure SSO with Okta using SAML 2.0?",
+    reference_answer: "Upload your Okta IdP metadata XML in Admin Settings > Security > SAML SSO and set the ACS URL to https://app.example.com/sso/acs.",
+    model_answer: "You can reset your account password from the Profile page and enable SMS two-factor authentication.",
+    retrieved_passages: [{ id: "doc-auth-09", title: "Password Reset & SMS 2FA", text: "To reset your password, navigate to the Profile page and click Change Password. Users may also enable SMS two-factor authentication under Account Security." }]
+  },
+  {
+    id: "qa-005",
+    question: "What encryption standard is used for data at rest?",
+    reference_answer: "All customer data at rest is encrypted using AES-256.",
+    model_answer: "I cannot answer this question because I do not have enough information in my context.",
+    retrieved_passages: [{ id: "doc-sec-01", title: "Security Architecture", text: "All customer databases, backups, and object storage buckets are encrypted at rest using AES-256 and in transit using TLS 1.3." }]
+  },
+  {
+    id: "qa-006",
+    question: "What is the maximum file upload size for attachments?",
+    reference_answer: "Attachments can be up to 25 MB per file.",
+    model_answer: "Attachments can be up to 25 MB per file, and up to 10 files can be attached per message.",
+    retrieved_passages: [{ id: "doc-files-03", title: "Attachment Limits", text: "Users can upload attachments up to 25 MB per file. Video files over 25 MB should be shared via external links." }]
+  },
+  {
+    id: "qa-007",
+    question: "Which regions are supported for EU data residency?",
+    reference_answer: "EU data residency is supported in Frankfurt (eu-central-1) and Dublin (eu-west-1).",
+    model_answer: "EU data residency is supported in Frankfurt (eu-central-1) and Dublin (eu-west-1).",
+    retrieved_passages: [{ id: "doc-res-05", title: "Data Residency Regions", text: "Customers requiring EU data residency can host workspaces in Frankfurt (eu-central-1) or Dublin (eu-west-1)." }]
+  },
+  {
+    id: "qa-008",
+    question: "How long are audit logs retained on the Business plan?",
+    reference_answer: "Audit logs are retained for 365 days on the Business plan.",
+    model_answer: "I'm unable to provide the audit log retention period as it is not available.",
+    retrieved_passages: [{ id: "doc-audit-02", title: "Audit Log Retention", text: "Starter plans retain audit logs for 30 days. Business plans retain audit logs for 365 days, and Enterprise plans support custom retention up to 7 years." }]
+  }
+];
+
+let casesState = JSON.parse(JSON.stringify(SAMPLE_CASES));
+let activeFilter = "all";
+
+function tokenize(text) {
+  return (text.toLowerCase().match(/[a-z0-9]+(?:[./-][a-z0-9]+)*/g) || []);
+}
+function contentTokens(text) {
+  return new Set(tokenize(text).filter(t => !STOPWORDS.has(t) && t.length > 1));
+}
+function extractNumbers(text) {
+  return new Set((text.match(/\b\d+(?:[.,:/-]\d+)*%?\b|\$\d+(?:[.,]\d+)*/g) || []).map(x => x.toLowerCase()));
+}
+function splitSentences(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  return trimmed.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+}
+function recall(source, target) {
+  if (source.size === 0) return 1.0;
+  if (target.size === 0) return 0.0;
+  let hits = 0;
+  source.forEach(tok => { if (target.has(tok)) hits++; });
+  return hits / source.size;
+}
+function bestPassage(tokens, passages) {
+  if (!passages.length) return null;
+  let best = passages[0], bestScore = -1;
+  for (const p of passages) {
+    const score = recall(tokens, contentTokens(p.text));
+    if (score > bestScore) { bestScore = score; best = p; }
+  }
+  return best;
+}
+function bestSentenceInPassage(tokens, passage) {
+  if (!passage) return null;
+  const sents = splitSentences(passage.text);
+  if (!sents.length) return passage.text.slice(0, 200);
+  let best = sents[0], bestScore = -1;
+  for (const s of sents) {
+    const score = recall(tokens, contentTokens(s));
+    if (score > bestScore) { bestScore = score; best = s; }
+  }
+  return best;
+}
+
+function evaluateCase(tc, criteria) {
+  const answer = (tc.model_answer || "").trim();
+  const qTokens = contentTokens(tc.question || "");
+  const rTokens = contentTokens(tc.reference_answer || "");
+  const rNums = extractNumbers(tc.reference_answer || "");
+  const aTokens = contentTokens(answer);
+  const aNums = extractNumbers(answer);
+  const passages = tc.retrieved_passages || [];
+  const allText = passages.map(p => p.text).join(" ");
+  const pTokens = contentTokens(allText);
+  const pNums = extractNumbers(allText);
+
+  const computeOverall = (f, r, c) =>
+    Math.round(Math.max(0, Math.min(1, f * criteria.weights.faithfulness + r * criteria.weights.relevance + c * criteria.weights.completeness)) * 10000) / 10000;
+
+  // 1. Refusal check
+  const sentences = splitSentences(answer);
+  for (const s of sentences) {
+    if (REFUSAL_PATTERNS.some(rx => rx.test(s)) && rTokens.size >= 2) {
+      const union = new Set([...rTokens, ...qTokens]);
+      const bp = bestPassage(union, passages);
+      const overall = computeOverall(0.90, 0.35, 0.10);
+      return {
+        test_case_id: tc.id,
+        ...tc,
+        scores: { faithfulness: 0.90, relevance: 0.35, completeness: 0.10, overall },
+        is_low_scoring: true,
+        failure_explanation: {
+          failure_type: "refusal",
+          offending_answer_span: s,
+          linked_passage_id: bp ? bp.id : null,
+          linked_passage_title: bp ? bp.title : null,
+          linked_passage_quote: bp ? bestSentenceInPassage(rTokens, bp) : null,
+          explanation: "The model refused or declined to answer despite the reference expecting a substantive response." + (bp ? ` Relevant information was present in passage '${bp.id}'.` : "")
+        }
+      };
+    }
+  }
+
+  if (!answer) {
+    const bp = bestPassage(rTokens, passages);
+    return {
+      test_case_id: tc.id, ...tc,
+      scores: { faithfulness: 0, relevance: 0, completeness: 0, overall: 0 },
+      is_low_scoring: true,
+      failure_explanation: {
+        failure_type: "refusal",
+        offending_answer_span: "",
+        linked_passage_id: bp ? bp.id : null,
+        linked_passage_title: bp ? bp.title : null,
+        linked_passage_quote: bp ? bestSentenceInPassage(rTokens, bp) : null,
+        explanation: "The model returned an empty answer."
+      }
+    };
+  }
+
+  const refCov = recall(rTokens, pTokens);
+  const qCov = recall(qTokens, pTokens);
+  const groundingVocab = new Set([...pTokens, ...qTokens]);
+
+  const sentScores = sentences.map(s => {
+    const st = contentTokens(s);
+    const sn = extractNumbers(s);
+    if (!st.size && !sn.size) return { s, score: 1.0, ungroundedNums: [] };
+    const tg = recall(st, groundingVocab);
+    const ungroundedNums = [...sn].filter(n => !pNums.has(n));
+    const penalty = sn.size ? 0.45 * ungroundedNums.length : 0;
+    return { s, score: Math.max(0, tg - penalty), ungroundedNums };
+  });
+
+  let faithfulness = sentScores.length
+    ? sentScores.reduce((acc, x) => acc + x.score, 0) / sentScores.length
+    : 0;
+  const globalUngrounded = [...aNums].filter(n => !pNums.has(n));
+  if (globalUngrounded.length) {
+    faithfulness = Math.max(0, faithfulness - 0.15 * globalUngrounded.length);
+  }
+  faithfulness = Math.round(faithfulness * 10000) / 10000;
+
+  const qOverlap = recall(qTokens, aTokens);
+  const rOverlap = recall(rTokens, aTokens);
+  let relevance = Math.min(1.0, 0.55 * qOverlap + 0.45 * rOverlap);
+  if (qOverlap >= 0.5 && rOverlap >= 0.5) relevance = Math.min(1.0, relevance + 0.15);
+  relevance = Math.round(relevance * 10000) / 10000;
+
+  const numRecall = rNums.size ? recall(rNums, aNums) : 1.0;
+  const completeness = Math.round((0.7 * rOverlap + 0.3 * numRecall) * 10000) / 10000;
+  const overall = computeOverall(faithfulness, relevance, completeness);
+
+  const lowMetrics = [];
+  if (faithfulness < criteria.thresholds.faithfulness_min) lowMetrics.push("faithfulness");
+  if (relevance < criteria.thresholds.relevance_min) lowMetrics.push("relevance");
+  if (completeness < criteria.thresholds.completeness_min) lowMetrics.push("completeness");
+  if (overall < criteria.thresholds.overall_min && !lowMetrics.length) lowMetrics.push("overall");
+
+  if (!lowMetrics.length) {
+    return {
+      test_case_id: tc.id, ...tc,
+      scores: { faithfulness, relevance, completeness, overall },
+      is_low_scoring: false,
+      failure_explanation: null
+    };
+  }
+
+  const worst = sentScores.reduce((a, b) => (b.score < a.score ? b : a), sentScores[0]);
+
+  if (!passages.length || (refCov < 0.30 && qCov < 0.45)) {
+    const topP = passages[0] || null;
+    return {
+      test_case_id: tc.id, ...tc,
+      scores: { faithfulness, relevance, completeness, overall },
+      is_low_scoring: true,
+      failure_explanation: {
+        failure_type: "wrong_retrieval",
+        offending_answer_span: worst.s,
+        linked_passage_id: topP ? topP.id : null,
+        linked_passage_title: topP ? topP.title : null,
+        linked_passage_quote: topP ? bestSentenceInPassage(qTokens, topP) : null,
+        explanation: `Retrieved passages lacked the information needed to answer the question (reference coverage ${Math.round(refCov * 100)}%).`
+      }
+    };
+  }
+
+  if (lowMetrics.includes("faithfulness") || worst.score < 0.55 || worst.ungroundedNums.length) {
+    const union = new Set([...contentTokens(worst.s), ...rTokens]);
+    const lp = bestPassage(union, passages);
+    const extra = worst.ungroundedNums.length ? ` Unsupported values: ${worst.ungroundedNums.sort().join(", ")}.` : "";
+    return {
+      test_case_id: tc.id, ...tc,
+      scores: { faithfulness, relevance, completeness, overall },
+      is_low_scoring: true,
+      failure_explanation: {
+        failure_type: "hallucination",
+        offending_answer_span: worst.s,
+        linked_passage_id: lp ? lp.id : null,
+        linked_passage_title: lp ? lp.title : null,
+        linked_passage_quote: lp ? bestSentenceInPassage(union, lp) : null,
+        explanation: `The quoted answer span makes claims not supported by the retrieved passages (sentence grounding ${Math.round(worst.score * 100)}%).${extra}`
+      }
+    };
+  }
+
+  const missing = new Set([...rTokens].filter(t => !aTokens.has(t)));
+  const lp = bestPassage(missing.size ? missing : rTokens, passages);
+  const sampleMissing = [...missing].sort().slice(0, 6).join(", ");
+  return {
+    test_case_id: tc.id, ...tc,
+    scores: { faithfulness, relevance, completeness, overall },
+    is_low_scoring: true,
+    failure_explanation: {
+      failure_type: "missing_context",
+      offending_answer_span: sentences[sentences.length - 1] || answer,
+      linked_passage_id: lp ? lp.id : null,
+      linked_passage_title: lp ? lp.title : null,
+      linked_passage_quote: lp ? bestSentenceInPassage(missing.size ? missing : rTokens, lp) : null,
+      explanation: `The retrieved passage contains required facts that were omitted from the answer${sampleMissing ? ` (missing concepts: ${sampleMissing})` : ""}.`
+    }
+  };
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function highlightSpan(answer, span) {
+  if (!span) return escapeHtml(answer);
+  const idx = answer.indexOf(span);
+  if (idx === -1) return escapeHtml(answer);
+  return escapeHtml(answer.slice(0, idx)) +
+    `<mark class="offending-span">${escapeHtml(answer.slice(idx, idx + span.length))}</mark>` +
+    escapeHtml(answer.slice(idx + span.length));
+}
+
+function getCurrentCriteria() {
+  return CRITERIA[document.getElementById("criteriaSelect").value];
+}
+
+function renderDashboard() {
+  const criteria = getCurrentCriteria();
+  const evals = casesState.map(tc => evaluateCase(tc, criteria));
+  const total = evals.length;
+  const lowCases = evals.filter(e => e.is_low_scoring);
+  const passRate = total ? ((total - lowCases.length) / total) : 0;
+  const avg = (fn) => total ? (evals.reduce((s, e) => s + fn(e), 0) / total) : 0;
+
+  const counts = { hallucination: 0, missing_context: 0, wrong_retrieval: 0, refusal: 0 };
+  for (const e of lowCases) {
+    if (e.failure_explanation) {
+      counts[e.failure_explanation.failure_type] = (counts[e.failure_explanation.failure_type] || 0) + 1;
+    }
+  }
+  const maxFail = Math.max(...Object.values(counts));
+  let mostCommonText = "None (100% pass)";
+  if (maxFail > 0) {
+    const tied = Object.keys(counts).filter(k => counts[k] === maxFail);
+    mostCommonText = tied.length > 1
+      ? `Tie: ${tied.join(", ")} (${maxFail} each)`
+      : `${tied[0]} (${maxFail}/${lowCases.length})`;
+  }
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Pass Rate</div><div class="kpi-value">${(passRate * 100).toFixed(1)}%</div><div class="kpi-sub">${total - lowCases.length}/${total} passing</div></div>
+    <div class="kpi"><div class="kpi-label">Avg Faithfulness</div><div class="kpi-value">${avg(e => e.scores.faithfulness).toFixed(2)}</div><div class="kpi-sub">min ${criteria.thresholds.faithfulness_min.toFixed(2)}</div></div>
+    <div class="kpi"><div class="kpi-label">Avg Relevance</div><div class="kpi-value">${avg(e => e.scores.relevance).toFixed(2)}</div><div class="kpi-sub">min ${criteria.thresholds.relevance_min.toFixed(2)}</div></div>
+    <div class="kpi"><div class="kpi-label">Avg Completeness</div><div class="kpi-value">${avg(e => e.scores.completeness).toFixed(2)}</div><div class="kpi-sub">min ${criteria.thresholds.completeness_min.toFixed(2)}</div></div>
+    <div class="kpi"><div class="kpi-label">Most Common Failure</div><div class="kpi-value" style="font-size:15px;">${escapeHtml(mostCommonText)}</div><div class="kpi-sub">${lowCases.length} low-scoring</div></div>
+  `;
+
+  document.getElementById("criteriaMeta").textContent =
+    `v${criteria.version} (${criteria.hash}) · min overall ${criteria.thresholds.overall_min.toFixed(2)}`;
+
+  document.getElementById("failureBars").innerHTML = Object.entries(counts).map(([mode, count]) => {
+    const w = maxFail > 0 ? (count / maxFail) * 100 : 0;
+    return `<div class="bar-row">
+      <span class="bar-label">${mode}</span>
+      <div class="bar-track"><div class="bar-fill bar-${mode}" style="width:${w}%"></div></div>
+      <span class="bar-val">${count}</span>
+    </div>`;
+  }).join("");
+
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const filtered = evals.filter(e => {
+    const matchesFilter = activeFilter === "all" ||
+      (activeFilter === "low" && e.is_low_scoring) ||
+      (e.failure_explanation && e.failure_explanation.failure_type === activeFilter);
+    const hay = `${e.test_case_id} ${e.question} ${e.model_answer} ${e.failure_explanation ? e.failure_explanation.offending_answer_span : ""}`.toLowerCase();
+    return matchesFilter && (!q || hay.includes(q));
+  });
+
+  document.getElementById("tableCount").textContent = `Showing ${filtered.length} of ${total} cases`;
+  document.getElementById("casesBody").innerHTML = filtered.map((e, idx) => {
+    const fe = e.failure_explanation;
+    const statusBadge = e.is_low_scoring
+      ? `<span class="badge badge-low">LOW</span>`
+      : `<span class="badge badge-pass">PASS</span>`;
+    const failureBadge = fe
+      ? `<span class="badge badge-${fe.failure_type}">${fe.failure_type}</span>`
+      : `<span class="muted">-</span>`;
+    const spanHtml = fe
+      ? `<code class="span-quote">"${escapeHtml(fe.offending_answer_span)}"</code>`
+      : `<span class="muted">-</span>`;
+    const passageHtml = fe && fe.linked_passage_id
+      ? `<a href="#p-${escapeHtml(e.test_case_id)}-${escapeHtml(fe.linked_passage_id)}" class="passage-link">[${escapeHtml(fe.linked_passage_id)}]</a><div class="quote-box">"${escapeHtml(fe.linked_passage_quote || "")}"</div>`
+      : `<span class="muted">-</span>`;
+    const explHtml = fe ? escapeHtml(fe.explanation) : `<span class="muted">Passed all thresholds</span>`;
+    const passagesCards = (e.retrieved_passages || []).map(p =>
+      `<div id="p-${escapeHtml(e.test_case_id)}-${escapeHtml(p.id)}" class="passage-card ${fe && fe.linked_passage_id === p.id ? "linked" : ""}">
+        <strong>[${escapeHtml(p.id)}] ${escapeHtml(p.title)}</strong>
+        <div>${escapeHtml(p.text)}</div>
+      </div>`
+    ).join("") || `<div class="muted">No passages</div>`;
+
+    return `<tr>
+      <td><code>${escapeHtml(e.test_case_id)}</code><br>${statusBadge}</td>
+      <td>
+        <div>${escapeHtml(e.question)}</div>
+        <details class="case-details">
+          <summary>Inspect answer, reference &amp; passages</summary>
+          <div class="detail-grid">
+            <div><strong>Model Answer:</strong><p>${highlightSpan(e.model_answer, fe ? fe.offending_answer_span : "")}</p></div>
+            <div><strong>Reference Answer:</strong><p>${escapeHtml(e.reference_answer)}</p></div>
+          </div>
+          <div>${passagesCards}</div>
+        </details>
+      </td>
+      <td class="num">${e.scores.faithfulness.toFixed(2)}</td>
+      <td class="num">${e.scores.relevance.toFixed(2)}</td>
+      <td class="num">${e.scores.completeness.toFixed(2)}</td>
+      <td class="num"><strong>${e.scores.overall.toFixed(2)}</strong></td>
+      <td>${failureBadge}</td>
+      <td>${spanHtml}</td>
+      <td>${passageHtml}</td>
+      <td>${explHtml}</td>
+      <td><button class="btn-sm btn-danger" onclick="removeCase('${escapeHtml(e.test_case_id)}')">Remove</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function setFilter(mode, btn) {
+  activeFilter = mode;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderDashboard();
+}
+
+function onCriteriaChange() {
+  renderDashboard();
+  if (document.getElementById("livePreview").classList.contains("visible")) {
+    evaluateLiveForm(false);
+  }
+}
+
+function addPassageRow(id = "", title = "", text = "") {
+  const editor = document.getElementById("passagesEditor");
+  const idx = editor.children.length + 1;
+  const row = document.createElement("div");
+  row.className = "passage-row";
+  row.innerHTML = `
+    <input type="text" class="p-id" placeholder="Passage ID" value="${escapeHtml(id || `doc-${idx}`)}" />
+    <input type="text" class="p-title" placeholder="Title" value="${escapeHtml(title)}" />
+    <textarea class="p-text" rows="2" placeholder="Retrieved source passage text...">${escapeHtml(text)}</textarea>
+    <button class="btn-sm btn-danger" onclick="this.parentElement.remove()">×</button>
+  `;
+  editor.appendChild(row);
+}
+
+function readFormCase() {
+  const passages = [...document.querySelectorAll("#passagesEditor .passage-row")].map(row => ({
+    id: row.querySelector(".p-id").value.trim() || "doc-1",
+    title: row.querySelector(".p-title").value.trim(),
+    text: row.querySelector(".p-text").value.trim()
+  })).filter(p => p.text);
+
+  return {
+    id: document.getElementById("inputId").value.trim() || `qa-${Date.now().toString().slice(-4)}`,
+    question: document.getElementById("inputQuestion").value.trim(),
+    reference_answer: document.getElementById("inputReference").value.trim(),
+    model_answer: document.getElementById("inputModelAnswer").value.trim(),
+    retrieved_passages: passages
+  };
+}
+
+function evaluateLiveForm(addToTable) {
+  const tc = readFormCase();
+  if (!tc.question || !tc.reference_answer) {
+    alert("Please provide at least a Question and a Reference Answer.");
+    return;
+  }
+  const ev = evaluateCase(tc, getCurrentCriteria());
+  const preview = document.getElementById("livePreview");
+  preview.classList.add("visible");
+  const fe = ev.failure_explanation;
+  preview.innerHTML = `
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+      <strong>Live Result for <code>${escapeHtml(ev.test_case_id)}</code>:
+        ${ev.is_low_scoring ? '<span class="badge badge-low">LOW-SCORING</span>' : '<span class="badge badge-pass">PASS</span>'}
+        ${fe ? `<span class="badge badge-${fe.failure_type}">${fe.failure_type}</span>` : ""}
+      </strong>
+      <span>Faithfulness <strong>${ev.scores.faithfulness.toFixed(2)}</strong> · Relevance <strong>${ev.scores.relevance.toFixed(2)}</strong> · Completeness <strong>${ev.scores.completeness.toFixed(2)}</strong> · Overall <strong>${ev.scores.overall.toFixed(2)}</strong></span>
+    </div>
+    <div style="margin-top:8px;font-size:13px;">
+      <div><strong>Model Answer:</strong> ${highlightSpan(ev.model_answer, fe ? fe.offending_answer_span : "")}</div>
+      ${fe ? `
+        <div style="margin-top:6px;"><strong>Offending Span:</strong> <code class="span-quote">"${escapeHtml(fe.offending_answer_span)}"</code></div>
+        <div style="margin-top:4px;"><strong>Linked Passage:</strong> ${fe.linked_passage_id ? `<code>[${escapeHtml(fe.linked_passage_id)}]</code> "${escapeHtml(fe.linked_passage_quote || "")}"` : "None"}</div>
+        <div style="margin-top:4px;"><strong>Explanation:</strong> ${escapeHtml(fe.explanation)}</div>
+      ` : `<div style="margin-top:6px;" class="muted">All metrics meet the selected criteria thresholds.</div>`}
+    </div>
+  `;
+
+  if (addToTable) {
+    const existingIdx = casesState.findIndex(c => c.id === tc.id);
+    if (existingIdx >= 0) casesState[existingIdx] = tc;
+    else casesState.unshift(tc);
+    renderDashboard();
+  }
+}
+
+function loadPreset(kind) {
+  const presets = {
+    pass: SAMPLE_CASES[0],
+    hallucination: SAMPLE_CASES[1],
+    missing_context: SAMPLE_CASES[2],
+    wrong_retrieval: SAMPLE_CASES[3],
+    refusal: SAMPLE_CASES[4]
+  };
+  const p = presets[kind];
+  document.getElementById("inputId").value = `live-${kind}`;
+  document.getElementById("inputQuestion").value = p.question;
+  document.getElementById("inputReference").value = p.reference_answer;
+  document.getElementById("inputModelAnswer").value = p.model_answer;
+  document.getElementById("passagesEditor").innerHTML = "";
+  p.retrieved_passages.forEach(ps => addPassageRow(ps.id, ps.title, ps.text));
+  evaluateLiveForm(false);
+}
+
+function removeCase(id) {
+  casesState = casesState.filter(c => c.id !== id);
+  renderDashboard();
+}
+
+function resetSampleCases() {
+  casesState = JSON.parse(JSON.stringify(SAMPLE_CASES));
+  renderDashboard();
+}
+
+function exportReportJson() {
+  const criteria = getCurrentCriteria();
+  const evals = casesState.map(tc => evaluateCase(tc, criteria));
+  const payload = JSON.stringify({ criteria, cases: evals }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `qa-eval-report-v${criteria.version}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+loadPreset("hallucination");
+renderDashboard();
+</script>
+</body>
+</html>
