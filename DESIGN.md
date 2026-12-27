@@ -1,6 +1,7 @@
 ---
 name: google-m3-expressive-agent-control-tower
-version: 3.0.0
+version: 3.1.0
+default_theme: light
 date: 2026-12-27
 design_system: Material 3 Expressive (Compose M3 1.5.0+ / Material Web)
 typography:

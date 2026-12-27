@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-density="comfortable" data-motion="expressive">
+<html lang="en" data-theme="light" data-density="comfortable" data-motion="expressive">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Vertex Agentic Control Tower — Material 3 Expressive (v3.0)</title>
+<title>Vertex Agentic Control Tower — Material 3 Expressive (v3.1)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -45,33 +45,36 @@
     --md-sys-color-purple: #D0BCFF;
     --md-sys-color-purple-bg: rgba(208, 188, 255, 0.16);
     --md-sys-color-outline: #2D3648;
+    --md-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
     --md-ai-glow: radial-gradient(900px 260px at 20% -5%, rgba(168, 199, 250, 0.16), transparent 65%),
                   radial-gradient(700px 240px at 85% 0%, rgba(194, 231, 255, 0.10), transparent 60%);
   }
 
   [data-theme="light"] {
-    --md-sys-color-surface: #F8FAFD;
-    --md-sys-color-surface-low: #F0F4F9;
-    --md-sys-color-surface-container: #E9EEF6;
-    --md-sys-color-surface-high: #DDE3EA;
-    --md-sys-color-on-surface: #1F1F1F;
-    --md-sys-color-on-surface-variant: #444746;
-    --md-sys-color-primary: #0B57D0;
+    --md-sys-color-surface: #F6F8FC;
+    --md-sys-color-surface-low: #FFFFFF;
+    --md-sys-color-surface-container: #EEF3FA;
+    --md-sys-color-surface-high: #E2EAF6;
+    --md-sys-color-on-surface: #1A1C20;
+    --md-sys-color-on-surface-variant: #44474E;
+    --md-sys-color-primary: #1A73E8;
     --md-sys-color-on-primary: #FFFFFF;
     --md-sys-color-primary-container: #D3E3FD;
     --md-sys-color-on-primary-container: #041E49;
-    --md-sys-color-secondary: #00639B;
-    --md-sys-color-success: #146C2E;
-    --md-sys-color-success-bg: rgba(20, 108, 46, 0.12);
-    --md-sys-color-warning: #9A6700;
-    --md-sys-color-warning-bg: rgba(154, 103, 0, 0.12);
-    --md-sys-color-error: #B3261E;
-    --md-sys-color-error-bg: rgba(179, 38, 30, 0.12);
+    --md-sys-color-secondary: #007B83;
+    --md-sys-color-success: #137333;
+    --md-sys-color-success-bg: rgba(19, 115, 51, 0.11);
+    --md-sys-color-warning: #B06000;
+    --md-sys-color-warning-bg: rgba(251, 188, 4, 0.16);
+    --md-sys-color-error: #C5221F;
+    --md-sys-color-error-bg: rgba(234, 67, 53, 0.11);
     --md-sys-color-purple: #6750A4;
-    --md-sys-color-purple-bg: rgba(103, 80, 164, 0.12);
-    --md-sys-color-outline: #C4C7C5;
-    --md-ai-glow: radial-gradient(900px 260px at 20% -5%, rgba(11, 87, 208, 0.08), transparent 65%),
-                  radial-gradient(700px 240px at 85% 0%, rgba(103, 80, 164, 0.06), transparent 60%);
+    --md-sys-color-purple-bg: rgba(103, 80, 164, 0.11);
+    --md-sys-color-outline: #D2DCEB;
+    --md-card-shadow: 0 2px 12px rgba(26, 115, 232, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --md-ai-glow: radial-gradient(820px 280px at 12% -4%, rgba(26, 115, 232, 0.11), transparent 62%),
+                  radial-gradient(640px 240px at 52% -6%, rgba(52, 168, 83, 0.08), transparent 60%),
+                  radial-gradient(680px 260px at 90% 0%, rgba(251, 188, 4, 0.08), transparent 60%);
   }
 
   [data-density="compact"] { --row-pad: 6px; }
@@ -141,7 +144,17 @@
     border-bottom: 1px solid var(--md-sys-color-outline);
     margin-bottom: 8px;
   }
-  .rail-brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .rail-brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(90deg, #1A73E8, #00897B, #E37400);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
   .rail-brand-sub { font-size: 11px; color: var(--md-sys-color-on-surface-variant); margin-top: 2px; }
 
   .nav-btn {
@@ -268,6 +281,7 @@
     border-radius: var(--md-sys-shape-lg);
     padding: 18px;
     margin-bottom: 16px;
+    box-shadow: var(--md-card-shadow);
   }
   .m3-card-elevated { background: var(--md-sys-color-surface-container); }
   .card-head {
@@ -416,7 +430,7 @@
   <nav class="nav-rail" aria-label="Primary navigation">
     <div class="rail-brand">
       <div class="rail-brand-title">✦ Vertex Agentic</div>
-      <div class="rail-brand-sub">Control Tower · M3 Expressive v3.0</div>
+      <div class="rail-brand-sub">Control Tower · M3 Expressive v3.1</div>
     </div>
     <button class="nav-btn active" onclick="switchTab('tab-control', this)">Control Tower</button>
     <button class="nav-btn" onclick="switchTab('tab-live', this)">Live Top-10 Predictor</button>
@@ -455,7 +469,7 @@
           <option value="1.1.0">Criteria v1.1.0 (Strict)</option>
           <option value="1.0.0">Criteria v1.0.0 (Baseline)</option>
         </select>
-        <button class="m3-btn m3-btn-sm" onclick="toggleTheme()" id="btnTheme">Light Mode</button>
+        <button class="m3-btn m3-btn-sm" onclick="toggleTheme()" id="btnTheme">Dark Mode</button>
         <button class="m3-btn m3-btn-sm" onclick="toggleDensity()" id="btnDensity">Compact</button>
         <button class="m3-btn m3-btn-sm" onclick="toggleMotion()" id="btnMotion">Reduce Motion</button>
       </div>
@@ -497,27 +511,43 @@
     <section id="tab-live" class="tab-view">
       <div class="m3-card">
         <div class="card-head">
-          <h2 class="card-title">Real Neural Network Weights &amp; Remote Storage</h2>
-          <span class="tonal-pill" id="llmStatusPill">Not loaded · Click Load Model</span>
+          <h2 class="card-title">Live Google Gemini &amp; Open-Weights Top-10 Predictor</h2>
+          <span class="tonal-pill" id="llmStatusPill">Ready · Select Gemini API or Load ONNX Weights</span>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label for="llmExecutionMode">Execution &amp; Weight Storage Mode</label>
+            <label for="llmExecutionMode">Provider &amp; Weight Storage Mode</label>
             <select id="llmExecutionMode" onchange="onExecutionModeChange()">
-              <option value="browser">In-Browser ONNX (Hugging Face or GCS/CDN Host)</option>
-              <option value="remote_api">Remote Inference Server (Fetch Top-10 Logprobs)</option>
+              <option value="gemini_api" selected>Google Gemini API (Enter API Key · Free &amp; Paid Models)</option>
+              <option value="browser">In-Browser Open Weights (Free · No Key · WebGPU/WASM)</option>
+              <option value="remote_api">Remote Cloud Run / vLLM Server (Fetch Top-10 Logprobs)</option>
             </select>
           </div>
-          <div class="field">
-            <label for="llmModelSelect">Open-Weights Model</label>
+
+          <!-- Gemini API Model Selector -->
+          <div class="field" id="geminiModelWrap">
+            <label for="geminiModelSelect">Google Gemini Model (Free &amp; Paid Tiers)</label>
+            <select id="geminiModelSelect">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash — Free Tier &amp; Paid (Fast · 1M ctx · Logprobs)</option>
+              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite — Free Tier &amp; Paid (Ultra-Fast)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro — Paid / Limited Free (Deep Reasoning)</option>
+              <option value="gemini-3-flash-preview">Gemini 3 Flash Preview — Dec 2026 Latest (Fast Reasoning)</option>
+              <option value="gemini-3-pro-preview">Gemini 3 Pro Preview — Dec 2026 Latest (Paid · Frontier)</option>
+            </select>
+          </div>
+
+          <!-- In-Browser ONNX Model Selector -->
+          <div class="field" id="browserModelWrap" style="display:none;">
+            <label for="llmModelSelect">Open-Weights Model (Free · Local Browser)</label>
             <select id="llmModelSelect">
-              <option value="HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct (Apache-2.0 · ~140 MB)</option>
-              <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct (Apache-2.0 · ~370 MB)</option>
-              <option value="onnx-community/gemma-4-E2B-it-ONNX">Google Gemma 4 E2B Instruct (Gemma Terms · WebGPU)</option>
-              <option value="onnx-community/Phi-4-mini-instruct-ONNX-GQA">Microsoft Phi-4 Mini 3.8B (MIT · WebGPU)</option>
+              <option value="HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2-135M-Instruct (Apache-2.0 · ~140 MB · Free)</option>
+              <option value="HuggingFaceTB/SmolLM2-360M-Instruct">SmolLM2-360M-Instruct (Apache-2.0 · ~370 MB · Free)</option>
+              <option value="onnx-community/gemma-4-E2B-it-ONNX">Google Gemma 4 E2B Instruct (Gemma Terms · WebGPU · Free)</option>
+              <option value="onnx-community/Phi-4-mini-instruct-ONNX-GQA">Microsoft Phi-4 Mini 3.8B (MIT · WebGPU · Free)</option>
             </select>
           </div>
-          <div class="field" id="browserDeviceWrap">
+
+          <div class="field" id="browserDeviceWrap" style="display:none;">
             <label for="llmDeviceSelect">Compute Backend</label>
             <select id="llmDeviceSelect">
               <option value="auto">Auto (WebGPU if supported, else WASM)</option>
@@ -525,11 +555,37 @@
               <option value="webgpu">WebGPU (GPU Accelerated)</option>
             </select>
           </div>
-          <div class="field" id="browserLoadBtnWrap" style="justify-content:flex-end;">
+          <div class="field" id="browserLoadBtnWrap" style="display:none;justify-content:flex-end;">
             <button class="m3-btn m3-btn-primary" id="btnLoadModel" onclick="loadRealModel()">Load Real Model Weights</button>
           </div>
         </div>
-        <div id="customHostWrap" style="margin-top:10px;">
+
+        <!-- Gemini API Key & Instructions -->
+        <div id="geminiApiWrap" class="m3-card m3-card-elevated" style="margin-top:12px;margin-bottom:0;padding:14px;">
+          <div class="form-grid" style="align-items:end;">
+            <div class="field" style="grid-column:span 2;">
+              <label for="geminiApiKey">Google Gemini API Key (Required for Gemini API mode)</label>
+              <div style="display:flex;gap:8px;">
+                <input id="geminiApiKey" type="password" placeholder="AIzaSy... (paste your Google AI Studio API key)" style="flex:1;" oninput="saveGeminiKeyIfChecked()" />
+                <button class="m3-btn m3-btn-sm" type="button" onclick="toggleGeminiKeyVis()" id="btnToggleKeyVis">Show</button>
+              </div>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;">
+                <input type="checkbox" id="chkSaveGeminiKey" checked onchange="saveGeminiKeyIfChecked()" />
+                Remember in browser session only
+              </label>
+            </div>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:10px;line-height:1.55;">
+            <strong>How to run Gemini Free &amp; Paid models:</strong>
+            1) Create an API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--md-sys-color-primary);font-weight:600;">aistudio.google.com/apikey</a>.
+            2) <strong>Free Tier</strong> works out-of-the-box with <code>Gemini 2.5 Flash</code> &amp; <code>2.5 Flash-Lite</code> (rate-limited). <strong>Paid Tier</strong> (billing linked) unlocks higher RPM/TPM and <code>Gemini 2.5 Pro</code> / <code>Gemini 3 Pro Preview</code>.
+            3) Your key never leaves your browser — requests go directly to <code>generativelanguage.googleapis.com</code> with <code>responseLogprobs: true, logprobs: 10</code>.
+          </div>
+        </div>
+
+        <div id="customHostWrap" style="display:none;margin-top:10px;">
           <div class="field">
             <label for="remoteWeightHost">Custom Weight Host URL (GCS Bucket / CDN Mirror)</label>
             <input id="remoteWeightHost" type="url" placeholder="https://huggingface.co/ (default) or https://storage.googleapis.com/my-weights/" />
@@ -738,59 +794,138 @@
       </div>
     </section>
 
-    <!-- TAB 6: LAYER WEIGHTS FLOW -->
+    <!-- TAB 6: LAYER WEIGHTS FLOW (INTERACTIVE + TECH STACK) -->
     <section id="tab-weights" class="tab-view">
       <div class="m3-card">
         <div class="card-head">
-          <h2 class="card-title">Token → Embedding → Full Layer Weights Flow</h2>
+          <h2 class="card-title">Token → Embedding → Transformer Layer Weights Flow</h2>
           <span class="tonal-pill" id="modelArchBadge"></span>
         </div>
         <div class="form-grid">
-          <div class="field"><label for="vizQuestionInput">Question to Trace</label><input id="vizQuestionInput" type="text" value="What is the standard refund window for annual subscriptions?" oninput="runTransformerVisualizer()" /></div>
+          <div class="field"><label for="vizQuestionInput">Question / Prompt to Trace</label><input id="vizQuestionInput" type="text" value="What is the standard refund window for annual subscriptions?" oninput="runTransformerVisualizer()" /></div>
           <div class="field"><label for="vizPresetSelect">Pick QA Case</label><select id="vizPresetSelect" onchange="pickVizQuestion(this.value)"></select></div>
           <div class="field">
-            <label for="vizModelScale">Scale</label>
+            <label for="vizModelScale">Transformer Scale</label>
             <select id="vizModelScale" onchange="onScaleChange()">
-              <option value="compact">Compact (4L · d=32 · 4H · d_ff=64)</option>
-              <option value="standard">Standard (6L · d=48 · 6H · d_ff=96)</option>
+              <option value="compact">Compact (4 Layers · d=32 · 4 Heads · d_ff=64)</option>
+              <option value="standard">Standard (6 Layers · d=48 · 6 Heads · d_ff=96)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vizColormap">Heatmap Colormap</label>
+            <select id="vizColormap" onchange="runTransformerVisualizer()">
+              <option value="diverging" selected>Diverging (Blue - · Neutral 0 · Coral +)</option>
+              <option value="viridis">Perceptual Viridis (Dark → Teal → Gold)</option>
             </select>
           </div>
         </div>
       </div>
+
+      <!-- 1. Subword Tokens -->
       <div class="m3-card">
-        <div class="card-head"><h2 class="card-title">1. Subword Tokens</h2><span class="tonal-pill" id="tokenCountBadge"></span></div>
+        <div class="card-head"><h2 class="card-title">1. Subword Tokenization &amp; Vocabulary IDs</h2><span class="tonal-pill" id="tokenCountBadge"></span></div>
         <div class="token-stream" id="tokenStream"></div>
       </div>
+
+      <!-- 2. Embeddings + Positional Encoding -->
       <div class="m3-card">
-        <div class="card-head"><h2 class="card-title">2. Embeddings + Positional Encoding</h2><span class="tonal-pill" id="embShapeBadge"></span></div>
-        <div class="grid-2">
-          <div class="canvas-box"><strong style="font-size:12px;">E_tok [T × d_model]</strong><canvas id="canvasEmbTok" class="heatmap" style="margin-top:8px;"></canvas><div class="mono muted" id="readoutEmbTok" style="font-size:11px;margin-top:6px;">Hover cell</div></div>
-          <div class="canvas-box"><strong style="font-size:12px;">X⁰ = E_tok + E_pos</strong><canvas id="canvasEmbCombined" class="heatmap" style="margin-top:8px;"></canvas><div class="mono muted" id="readoutEmbCombined" style="font-size:11px;margin-top:6px;">Hover cell</div></div>
-        </div>
-      </div>
-      <div class="m3-card">
-        <div class="card-head"><h2 class="card-title">3. Layer Attention &amp; 4. Entire Layer Weights</h2><span class="tonal-pill" id="layerFlowBadge"></span></div>
-        <div class="filter-bar" id="layerSelector"></div>
+        <div class="card-head"><h2 class="card-title">2. Token Embeddings + Sinusoidal Positional Encoding (X⁰ = E_tok + E_pos)</h2><span class="tonal-pill" id="embShapeBadge"></span></div>
         <div class="grid-2">
           <div class="canvas-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <strong style="font-size:12px;">Self-Attention [T × T]</strong>
+            <strong style="font-size:12px;">Token Embedding E_tok [Tokens × d_model]</strong>
+            <div class="muted" style="font-size:11px;">Each row is a token; each column is a semantic feature dimension.</div>
+            <canvas id="canvasEmbTok" class="heatmap" style="margin-top:8px;"></canvas>
+            <div class="mono" id="readoutEmbTok" style="font-size:11px;margin-top:6px;color:var(--md-sys-color-primary);">Hover any cell to inspect token, dimension &amp; value</div>
+          </div>
+          <div class="canvas-box">
+            <strong style="font-size:12px;">Residual Stream Input X⁰ = E_tok + E_pos [Tokens × d_model]</strong>
+            <div class="muted" style="font-size:11px;">Adds sin/cos positional waves so order is preserved before Layer 1.</div>
+            <canvas id="canvasEmbCombined" class="heatmap" style="margin-top:8px;"></canvas>
+            <div class="mono" id="readoutEmbCombined" style="font-size:11px;margin-top:6px;color:var(--md-sys-color-primary);">Hover any cell to inspect token, dimension &amp; value</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:11px;margin-top:10px;" class="muted">
+          <span>-1.0 (negative)</span>
+          <div style="width:160px;height:10px;border-radius:999px;background:linear-gradient(90deg,#1A73E8 0%,#E8EEF7 50%,#EA4335 100%);border:1px solid var(--md-sys-color-outline);"></div>
+          <span>+1.0 (positive)</span>
+        </div>
+      </div>
+
+      <!-- 3. Interactive Residual Pipeline & Attention -->
+      <div class="m3-card">
+        <div class="card-head">
+          <h2 class="card-title">3. Layer-by-Layer Residual Flow &amp; Multi-Head Attention</h2>
+          <span class="tonal-pill" id="layerFlowBadge"></span>
+        </div>
+        <div class="filter-bar" id="layerSelector"></div>
+        <div class="a2a-flow" id="layerPipelineDiagram" style="margin-bottom:14px;"></div>
+
+        <div class="grid-2">
+          <div class="canvas-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:12px;">Self-Attention Matrix [Query Token × Key Token]</strong>
               <select id="headSelect" onchange="renderSelectedLayer()" style="font-size:12px;padding:4px 8px;"></select>
             </div>
             <canvas id="canvasAttn" class="heatmap"></canvas>
-            <div class="mono muted" id="readoutAttn" style="font-size:11px;margin-top:6px;">Hover cell</div>
+            <div class="mono" id="readoutAttn" style="font-size:11px;margin-top:6px;color:var(--md-sys-color-primary);">Hover cell to see which token attends to which</div>
+            <div id="topAttnPairs" style="margin-top:8px;font-size:12px;"></div>
           </div>
           <div class="canvas-box">
-            <strong style="font-size:12px;">Layer Output X^(l)</strong>
+            <strong style="font-size:12px;" id="hiddenStageTitle">Activation Tensor [Tokens × d_model]</strong>
+            <div class="muted" style="font-size:11px;">Click any pipeline stage above (LN1, MHA, Residual, MLP, Out) to inspect its tensor.</div>
             <canvas id="canvasHidden" class="heatmap" style="margin-top:8px;"></canvas>
-            <div class="mono muted" id="readoutHidden" style="font-size:11px;margin-top:6px;">Hover cell</div>
+            <div class="mono" id="readoutHidden" style="font-size:11px;margin-top:6px;color:var(--md-sys-color-primary);">Hover any cell to inspect activation</div>
           </div>
+        </div>
+      </div>
+
+      <!-- 4. Entire Weights in Selected Layer + All Layers Grid -->
+      <div class="m3-card">
+        <div class="card-head">
+          <h2 class="card-title">4. Entire Weights in Selected Layer (All 6 Matrices)</h2>
+          <button class="m3-btn m3-btn-tonal m3-btn-sm" id="btnAllLayersToggle" onclick="toggleAllLayersView()">Show All Layers Matrix Grid</button>
         </div>
         <div class="all-weights-grid" id="layerWeightsGrid"></div>
         <div class="canvas-box" style="margin-top:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13px;" id="zoomMatrixTitle">Zoomed Matrix</strong><span class="tonal-pill" id="zoomMatrixShape"></span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:13px;" id="zoomMatrixTitle">Zoomed Matrix</strong>
+            <span class="tonal-pill" id="zoomMatrixShape"></span>
+          </div>
           <canvas id="canvasZoomWeight" class="heatmap" style="margin-top:8px;"></canvas>
-          <div class="mono muted" id="readoutZoomWeight" style="font-size:11px;margin-top:6px;">Click a matrix above and hover</div>
+          <div class="mono" id="readoutZoomWeight" style="font-size:11px;margin-top:6px;color:var(--md-sys-color-primary);">Click any matrix above and hover cells to inspect exact weights</div>
+          <div class="mono muted" id="zoomMatrixStats" style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-top:8px;"></div>
+        </div>
+        <div id="allLayersOverview" style="display:none;margin-top:16px;">
+          <strong style="font-size:13px;">All Layers × All Weight Matrices (Click Any Matrix to Zoom)</strong>
+          <div id="allLayersGridContainer" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- 5. Tech Stack & Math Pipeline Used Here -->
+      <div class="m3-card">
+        <div class="card-head">
+          <h2 class="card-title">5. Tech Stack &amp; Architecture Used in This Tab</h2>
+          <span class="tonal-pill">Zero-Server Client Compute</span>
+        </div>
+        <div class="grid-2" style="font-size:13px;">
+          <div class="m3-card m3-card-elevated" style="margin-bottom:0;">
+            <strong>Linear Algebra &amp; Transformer Math Engine</strong>
+            <ul style="margin:6px 0 0;padding-left:18px;line-height:1.6;" class="muted">
+              <li><strong>Typed-Array Tensor Compute</strong>: Native <code>Float32Array</code> matrix multiplication (<code>X @ W</code>) with Xavier/Glorot initialization.</li>
+              <li><strong>Pre-Norm Residual Architecture</strong>: <code>X_out = X + MHA(RMSNorm(X))</code> followed by <code>X_out + MLP(RMSNorm(X_out))</code>.</li>
+              <li><strong>Scaled Dot-Product Attention</strong>: <code>softmax((Q·Kᵀ) / √d_head) · V</code> computed per head with top-pair extraction.</li>
+              <li><strong>GELU Feed-Forward Network</strong>: <code>W_down(GELU(X · W_up))</code> expanding <code>d_model → d_ff → d_model</code>.</li>
+            </ul>
+          </div>
+          <div class="m3-card m3-card-elevated" style="margin-bottom:0;">
+            <strong>Rendering, Runtime &amp; Governance Stack</strong>
+            <ul style="margin:6px 0 0;padding-left:18px;line-height:1.6;" class="muted">
+              <li><strong>HTML5 2D Canvas Pixel Buffers</strong>: Direct <code>ImageData</code> rendering with token-labeled Y-axes, coordinate hover hit-testing, and Diverging / Viridis colormaps.</li>
+              <li><strong>Real-Weights Runtime</strong>: <code>@huggingface/transformers@4</code> + ONNX Runtime Web (<code>WebGPU</code> / <code>WASM SIMD</code>) + Google Gemini API (<code>responseLogprobs: true</code>).</li>
+              <li><strong>Design System</strong>: Material 3 Expressive tokens (<code>DESIGN.md</code>), Google Sans Flex, WCAG 2.2 AA contrast.</li>
+              <li><strong>Enterprise Governance</strong>: ADK + MCP + SPIFFE Agent Identity + Google Cloud DLP + Model Armor.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -1321,87 +1456,254 @@ function exportReportJson() {
 
 // ===================== TRANSFORMER LAYER WEIGHTS VISUALIZER =====================
 const MODEL_CONFIGS = { compact: { nLayers: 4, dModel: 32, nHeads: 4, dFf: 64 }, standard: { nLayers: 6, dModel: 48, nHeads: 6, dFf: 96 } };
-let vizState = { configKey: "compact", selectedLayer: 0, selectedMatrixKey: "W_Q", weights: null, trace: null };
+let vizState = { configKey: "compact", selectedLayer: 0, selectedMatrixKey: "W_Q", selectedFlowNode: "out", showAllLayers: false, weights: null, trace: null };
+
 function mulberry32(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function makeMatrix(rows, cols, seed) { const r = mulberry32(seed), s = Math.sqrt(2 / (rows + cols)), d = new Float32Array(rows * cols); for (let i = 0; i < d.length; i++) d[i] = (r() * 2 - 1) * s; return { rows, cols, data: d }; }
-function buildModelWeights(cfg) { return Array.from({ length: cfg.nLayers }, (_, l) => ({ W_Q: makeMatrix(cfg.dModel, cfg.dModel, l * 100 + 1), W_K: makeMatrix(cfg.dModel, cfg.dModel, l * 100 + 2), W_V: makeMatrix(cfg.dModel, cfg.dModel, l * 100 + 3), W_O: makeMatrix(cfg.dModel, cfg.dModel, l * 100 + 4), W_up: makeMatrix(cfg.dModel, cfg.dFf, l * 100 + 5), W_down: makeMatrix(cfg.dFf, cfg.dModel, l * 100 + 6) })); }
-function matMul(A, B) { const o = new Float32Array(A.rows * B.cols); for (let i = 0; i < A.rows; i++) for (let k = 0; k < A.cols; k++) for (let j = 0; j < B.cols; j++) o[i * B.cols + j] += A.data[i * A.cols + k] * B.data[k * B.cols + j]; return { rows: A.rows, cols: B.cols, data: o }; }
-function drawMatrixCanvas(canvas, mat, cellW, cellH, mode = "diverging") {
-  const w = Math.max(1, mat.cols * cellW), h = Math.max(1, mat.rows * cellH);
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext("2d"), img = ctx.createImageData(w, h);
-  let maxAbs = 1e-6; for (let i = 0; i < mat.data.length; i++) maxAbs = Math.max(maxAbs, Math.abs(mat.data[i]));
-  for (let r = 0; r < mat.rows; r++) for (let c = 0; c < mat.cols; c++) {
-    const v = mat.data[r * mat.cols + c];
-    let R, G, B;
-    if (mode === "attention") { const t = Math.max(0, Math.min(1, v)); R = 15 + t * 41; G = 23 + t * 166; B = 42 + t * 206; }
-    else { const n = Math.max(-1, Math.min(1, v / maxAbs)); R = n >= 0 ? 15 + n * 224 : 15 - n * 22; G = n >= 0 ? 23 + n * 45 : 23 - n * 76; B = n >= 0 ? 42 + n * 26 : 42 - n * 193; }
-    for (let dy = 0; dy < cellH; dy++) for (let dx = 0; dx < cellW; dx++) { const p = ((r * cellH + dy) * w + (c * cellW + dx)) * 4; img.data[p] = R; img.data[p + 1] = G; img.data[p + 2] = B; img.data[p + 3] = 255; }
+function makeMatrix(rows, cols, seed) { const r = mulberry32(seed), s = Math.sqrt(2 / (rows + cols)), d = new Float32Array(rows * cols); for (let i = 0; i < d.length; i++) { const u1 = Math.max(1e-7, r()), u2 = r(); d[i] = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * s; } return { rows, cols, data: d }; }
+function buildModelWeights(cfg) { return Array.from({ length: cfg.nLayers }, (_, l) => ({ W_Q: makeMatrix(cfg.dModel, cfg.dModel, (l + 1) * 100 + 1), W_K: makeMatrix(cfg.dModel, cfg.dModel, (l + 1) * 100 + 2), W_V: makeMatrix(cfg.dModel, cfg.dModel, (l + 1) * 100 + 3), W_O: makeMatrix(cfg.dModel, cfg.dModel, (l + 1) * 100 + 4), W_up: makeMatrix(cfg.dModel, cfg.dFf, (l + 1) * 100 + 5), W_down: makeMatrix(cfg.dFf, cfg.dModel, (l + 1) * 100 + 6) })); }
+function matMul(A, B) { const o = new Float32Array(A.rows * B.cols); for (let i = 0; i < A.rows; i++) for (let k = 0; k < A.cols; k++) { const aik = A.data[i * A.cols + k]; for (let j = 0; j < B.cols; j++) o[i * B.cols + j] += aik * B.data[k * B.cols + j]; } return { rows: A.rows, cols: B.cols, data: o }; }
+function addMat(A, B) { const o = new Float32Array(A.data.length); for (let i = 0; i < o.length; i++) o[i] = A.data[i] + B.data[i]; return { rows: A.rows, cols: A.cols, data: o }; }
+function rmsNorm(X) {
+  const o = new Float32Array(X.data.length);
+  for (let r = 0; r < X.rows; r++) {
+    let sq = 0; for (let c = 0; c < X.cols; c++) { const v = X.data[r * X.cols + c]; sq += v * v; }
+    const inv = 1 / Math.sqrt(sq / X.cols + 1e-5);
+    for (let c = 0; c < X.cols; c++) o[r * X.cols + c] = X.data[r * X.cols + c] * inv;
   }
-  ctx.putImageData(img, 0, 0);
+  return { rows: X.rows, cols: X.cols, data: o };
 }
-function attachHover(canvas, mat, cellW, cellH, el, fmt) {
+function geluMat(X) {
+  const o = new Float32Array(X.data.length);
+  for (let i = 0; i < o.length; i++) { const x = X.data[i]; o[i] = 0.5 * x * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x * x * x))); }
+  return { rows: X.rows, cols: X.cols, data: o };
+}
+function l2NormMean(X) {
+  let tot = 0;
+  for (let r = 0; r < X.rows; r++) { let sq = 0; for (let c = 0; c < X.cols; c++) { const v = X.data[r * X.cols + c]; sq += v * v; } tot += Math.sqrt(sq); }
+  return tot / Math.max(1, X.rows);
+}
+function cosineMean(A, B) {
+  let tot = 0;
+  for (let r = 0; r < A.rows; r++) {
+    let dot = 0, na = 0, nb = 0;
+    for (let c = 0; c < A.cols; c++) { const a = A.data[r * A.cols + c], b = B.data[r * B.cols + c]; dot += a * b; na += a * a; nb += b * b; }
+    tot += dot / (Math.sqrt(na * nb) + 1e-8);
+  }
+  return tot / Math.max(1, A.rows);
+}
+function matrixStats(mat) {
+  let min = Infinity, max = -Infinity, sum = 0, sqSum = 0, nearZero = 0;
+  for (let i = 0; i < mat.data.length; i++) { const v = mat.data[i]; if (v < min) min = v; if (v > max) max = v; sum += v; sqSum += v * v; if (Math.abs(v) < 0.05) nearZero++; }
+  const mean = sum / mat.data.length;
+  let vs = 0; for (let i = 0; i < mat.data.length; i++) vs += (mat.data[i] - mean) ** 2;
+  return { min, max, mean, std: Math.sqrt(vs / mat.data.length), frob: Math.sqrt(sqSum), sparsePct: (nearZero / mat.data.length) * 100, count: mat.data.length };
+}
+
+function mapColor(val, maxAbs, mode, cmap) {
+  if (mode === "attention") {
+    const t = Math.max(0, Math.min(1, val));
+    if (cmap === "viridis") return [Math.round(68 + t * 185), Math.round(1 + t * 230), Math.round(84 + t * (t < 0.5 ? 100 : -40))];
+    return [Math.round(240 - t * 214), Math.round(245 - t * 130), Math.round(252 - t * 20)];
+  }
+  const n = Math.max(-1, Math.min(1, val / (maxAbs || 1e-6)));
+  if (cmap === "viridis") {
+    const t = (n + 1) * 0.5;
+    return [Math.round(68 + t * 185), Math.round(1 + t * 230), Math.round(84 + (1 - Math.abs(t - 0.5) * 2) * 100)];
+  }
+  // Clean Google M3 Diverging: Blue (#1A73E8) <-> Soft Neutral (#EEF2F8) <-> Coral Red (#EA4335)
+  if (n >= 0) return [Math.round(238 - n * 4), Math.round(242 - n * 175), Math.round(248 - n * 195)];
+  const t = -n;
+  return [Math.round(238 - t * 212), Math.round(242 - t * 127), Math.round(248 - t * 16)];
+}
+
+function drawAnnotatedMatrix(canvas, mat, cellW, cellH, opts = {}) {
+  const { mode = "diverging", rowLabels = null, colLabels = null, padLeft = 0, padTop = 0 } = opts;
+  const cmap = document.getElementById("vizColormap")?.value || "diverging";
+  const gridW = Math.max(1, mat.cols * cellW), gridH = Math.max(1, mat.rows * cellH);
+  canvas.width = padLeft + gridW; canvas.height = padTop + gridH;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  let maxAbs = 1e-6;
+  if (mode !== "attention") for (let i = 0; i < mat.data.length; i++) maxAbs = Math.max(maxAbs, Math.abs(mat.data[i]));
+
+  const img = ctx.createImageData(gridW, gridH);
+  for (let r = 0; r < mat.rows; r++) for (let c = 0; c < mat.cols; c++) {
+    const [R, G, B] = mapColor(mat.data[r * mat.cols + c], maxAbs, mode, cmap);
+    for (let dy = 0; dy < cellH; dy++) for (let dx = 0; dx < cellW; dx++) {
+      const p = ((r * cellH + dy) * gridW + (c * cellW + dx)) * 4;
+      img.data[p] = R; img.data[p + 1] = G; img.data[p + 2] = B; img.data[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, padLeft, padTop);
+
+  const labelColor = getComputedStyle(document.documentElement).getPropertyValue("--md-sys-color-on-surface-variant").trim() || "#555";
+  ctx.fillStyle = labelColor;
+  ctx.font = "11px Roboto Mono, monospace";
+  if (rowLabels) {
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let r = 0; r < mat.rows; r++) ctx.fillText(String(rowLabels[r]).slice(0, 10), padLeft - 6, padTop + r * cellH + cellH / 2);
+  }
+  if (colLabels) {
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    for (let c = 0; c < mat.cols; c++) {
+      if (colLabels.length <= 14 || c % Math.ceil(colLabels.length / 8) === 0) {
+        ctx.fillText(String(colLabels[c]).slice(0, 6), padLeft + c * cellW + cellW / 2, padTop - 4);
+      }
+    }
+  }
+  canvas._meta = { padLeft, padTop, cellW, cellH, mat };
+}
+
+function attachAnnotatedHover(canvas, el, fmt) {
   canvas.onmousemove = (e) => {
+    const m = canvas._meta; if (!m) return;
     const rect = canvas.getBoundingClientRect();
-    const c = Math.floor(((e.clientX - rect.left) * (canvas.width / rect.width)) / cellW);
-    const r = Math.floor(((e.clientY - rect.top) * (canvas.height / rect.height)) / cellH);
-    if (r >= 0 && r < mat.rows && c >= 0 && c < mat.cols) el.textContent = fmt(r, c, mat.data[r * mat.cols + c]);
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width) - m.padLeft;
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height) - m.padTop;
+    const c = Math.floor(x / m.cellW), r = Math.floor(y / m.cellH);
+    if (r >= 0 && r < m.mat.rows && c >= 0 && c < m.mat.cols) el.textContent = fmt(r, c, m.mat.data[r * m.mat.cols + c]);
   };
 }
+
 function onScaleChange() { vizState.configKey = document.getElementById("vizModelScale").value; vizState.weights = buildModelWeights(MODEL_CONFIGS[vizState.configKey]); vizState.selectedLayer = 0; runTransformerVisualizer(); }
 function pickVizQuestion(q) { if (q) { document.getElementById("vizQuestionInput").value = q; runTransformerVisualizer(); } }
 function inspectLivePromptWeights() { document.getElementById("vizQuestionInput").value = document.getElementById("livePromptInput").value; switchTab("tab-weights", document.querySelectorAll(".nav-btn")[5]); }
+
 function runTransformerVisualizer() {
   const cfg = MODEL_CONFIGS[vizState.configKey];
   if (!vizState.weights) vizState.weights = buildModelWeights(cfg);
   const q = document.getElementById("vizQuestionInput").value.trim() || "What is the refund window?";
   const pieces = q.match(/[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]/g) || ["<empty>"];
   const tokens = [{ text: "<BOS>", id: 1 }, ...pieces.map((p, i) => ({ text: p, id: 100 + i * 37 }))];
-  const T = tokens.length, d = cfg.dModel;
+  const T = tokens.length, d = cfg.dModel, headDim = d / cfg.nHeads;
+
   const E_tok = { rows: T, cols: d, data: new Float32Array(T * d) }, X0 = { rows: T, cols: d, data: new Float32Array(T * d) };
-  for (let t = 0; t < T; t++) { const rng = mulberry32(tokens[t].id * 97); for (let j = 0; j < d; j++) { E_tok.data[t * d + j] = (rng() * 2 - 1) * 0.8; X0.data[t * d + j] = E_tok.data[t * d + j] + Math.sin(t / Math.pow(10000, j / d)) * 0.35; } }
+  for (let t = 0; t < T; t++) {
+    const rng = mulberry32(tokens[t].id * 97);
+    for (let j = 0; j < d; j++) {
+      E_tok.data[t * d + j] = (rng() * 2 - 1) * 0.8;
+      const angle = t / Math.pow(10000, (2 * Math.floor(j / 2)) / d);
+      X0.data[t * d + j] = E_tok.data[t * d + j] + (j % 2 === 0 ? Math.sin(angle) : Math.cos(angle)) * 0.35;
+    }
+  }
+
   let X = X0; const layerTraces = [];
   for (let l = 0; l < cfg.nLayers; l++) {
-    const W = vizState.weights[l], Q = matMul(X, W.W_Q), K = matMul(X, W.W_K), attn = { rows: T, cols: T, data: new Float32Array(T * T) };
-    for (let i = 0; i < T; i++) {
-      let s = 0; for (let j = 0; j < T; j++) { let dot = 0; for (let k = 0; k < d; k++) dot += Q.data[i * d + k] * K.data[j * d + k]; attn.data[i * T + j] = Math.exp(dot / Math.sqrt(d)); s += attn.data[i * T + j]; }
-      for (let j = 0; j < T; j++) attn.data[i * T + j] /= s;
+    const W = vizState.weights[l], xIn = X, ln1 = rmsNorm(xIn);
+    const Q = matMul(ln1, W.W_Q), K = matMul(ln1, W.W_K), V = matMul(ln1, W.W_V);
+    const headsAttn = [], attnConcat = { rows: T, cols: d, data: new Float32Array(T * d) };
+    for (let h = 0; h < cfg.nHeads; h++) {
+      const off = h * headDim, am = { rows: T, cols: T, data: new Float32Array(T * T) };
+      for (let i = 0; i < T; i++) {
+        let maxL = -Infinity; const rowL = new Float32Array(T);
+        for (let j = 0; j < T; j++) { let dot = 0; for (let k = 0; k < headDim; k++) dot += Q.data[i * d + off + k] * K.data[j * d + off + k]; rowL[j] = dot / Math.sqrt(headDim); if (rowL[j] > maxL) maxL = rowL[j]; }
+        let s = 0; for (let j = 0; j < T; j++) { rowL[j] = Math.exp(rowL[j] - maxL); s += rowL[j]; }
+        for (let j = 0; j < T; j++) { const w = rowL[j] / s; am.data[i * T + j] = w; for (let k = 0; k < headDim; k++) attnConcat.data[i * d + off + k] += w * V.data[j * d + off + k]; }
+      }
+      headsAttn.push(am);
     }
-    const Xout = matMul(X, W.W_O);
-    layerTraces.push({ layerIdx: l, attn, xOut: Xout }); X = Xout;
+    const mhaProj = matMul(attnConcat, W.W_O), res1 = addMat(xIn, mhaProj), ln2 = rmsNorm(res1);
+    const mlpUp = geluMat(matMul(ln2, W.W_up)), mlpDown = matMul(mlpUp, W.W_down), xOut = addMat(res1, mlpDown);
+    layerTraces.push({ layerIdx: l, xIn, ln1, headsAttn, mhaProj, res1, ln2, mlpDown, xOut, norms: { in: l2NormMean(xIn), ln1: l2NormMean(ln1), mha: l2NormMean(mhaProj), res1: l2NormMean(res1), mlp: l2NormMean(mlpDown), out: l2NormMean(xOut) }, cosShift: cosineMean(xIn, xOut) });
+    X = xOut;
   }
+
   vizState.trace = { tokens, E_tok, X0, layerTraces };
-  document.getElementById("modelArchBadge").textContent = `${cfg.nLayers}L · d=${d} · ${cfg.nHeads}H · d_ff=${cfg.dFf}`;
+  const totalParams = cfg.nLayers * (4 * d * d + 2 * d * cfg.dFf);
+  document.getElementById("modelArchBadge").textContent = `${cfg.nLayers}L · d=${d} · ${cfg.nHeads}H · d_ff=${cfg.dFf} · ${totalParams.toLocaleString()} weights`;
   document.getElementById("tokenCountBadge").textContent = `${T} tokens`;
-  document.getElementById("tokenStream").innerHTML = tokens.map(t => `<span class="token-chip">${escapeHtml(t.text)} <span class="muted">(${t.id})</span></span>`).join("");
+  document.getElementById("tokenStream").innerHTML = tokens.map((t, i) => `<span class="token-chip">#${i} ${escapeHtml(t.text)} <span class="muted">(${t.id})</span></span>`).join("");
   document.getElementById("embShapeBadge").textContent = `[${T} × ${d}]`;
-  const cw = Math.max(6, Math.floor(380 / d)), ch = Math.max(12, Math.min(22, Math.floor(200 / T)));
-  drawMatrixCanvas(document.getElementById("canvasEmbTok"), E_tok, cw, ch);
-  attachHover(document.getElementById("canvasEmbTok"), E_tok, cw, ch, document.getElementById("readoutEmbTok"), (r, c, v) => `Token[${r}] "${tokens[r].text}" dim=${c} val=${v.toFixed(4)}`);
-  drawMatrixCanvas(document.getElementById("canvasEmbCombined"), X0, cw, ch);
-  attachHover(document.getElementById("canvasEmbCombined"), X0, cw, ch, document.getElementById("readoutEmbCombined"), (r, c, v) => `Token[${r}] "${tokens[r].text}" dim=${c} val=${v.toFixed(4)}`);
+
+  const tokLabels = tokens.map(t => t.text);
+  const dimLabels = Array.from({ length: d }, (_, i) => `d${i}`);
+  const cw = Math.max(7, Math.floor(420 / d)), ch = Math.max(15, Math.min(24, Math.floor(230 / T)));
+  drawAnnotatedMatrix(document.getElementById("canvasEmbTok"), E_tok, cw, ch, { rowLabels: tokLabels, colLabels: dimLabels, padLeft: 76, padTop: 18 });
+  attachAnnotatedHover(document.getElementById("canvasEmbTok"), document.getElementById("readoutEmbTok"), (r, c, v) => `Token[${r}] "${tokens[r].text}" · dim=${c} · E_tok=${v.toFixed(4)}`);
+  drawAnnotatedMatrix(document.getElementById("canvasEmbCombined"), X0, cw, ch, { rowLabels: tokLabels, colLabels: dimLabels, padLeft: 76, padTop: 18 });
+  attachAnnotatedHover(document.getElementById("canvasEmbCombined"), document.getElementById("readoutEmbCombined"), (r, c, v) => `Token[${r}] "${tokens[r].text}" · dim=${c} · X⁰=${v.toFixed(4)}`);
+
   document.getElementById("layerSelector").innerHTML = layerTraces.map(lt => `<button class="filter-btn ${lt.layerIdx === vizState.selectedLayer ? "active" : ""}" onclick="vizState.selectedLayer=${lt.layerIdx}; runTransformerVisualizer();">Layer ${lt.layerIdx + 1}</button>`).join("");
-  document.getElementById("headSelect").innerHTML = `<option value="0">Attention Map</option>`;
+  document.getElementById("headSelect").innerHTML = `<option value="mean">Mean (${cfg.nHeads} Heads)</option>` + Array.from({ length: cfg.nHeads }, (_, h) => `<option value="${h}">Head ${h + 1}</option>`).join("");
   renderSelectedLayer();
+  if (vizState.showAllLayers) renderAllLayersGrid();
 }
+
 function renderSelectedLayer() {
-  const lt = vizState.trace.layerTraces[vizState.selectedLayer], W = vizState.weights[vizState.selectedLayer], T = vizState.trace.tokens.length;
-  document.getElementById("layerFlowBadge").textContent = `Layer ${vizState.selectedLayer + 1}`;
-  const ac = Math.max(12, Math.min(26, Math.floor(240 / T)));
-  drawMatrixCanvas(document.getElementById("canvasAttn"), lt.attn, ac, ac, "attention");
-  attachHover(document.getElementById("canvasAttn"), lt.attn, ac, ac, document.getElementById("readoutAttn"), (r, c, v) => `"${vizState.trace.tokens[r].text}" → "${vizState.trace.tokens[c].text}" = ${(v * 100).toFixed(1)}%`);
-  const cw = Math.max(6, Math.floor(380 / lt.xOut.cols)), ch = Math.max(12, Math.min(22, Math.floor(200 / T)));
-  drawMatrixCanvas(document.getElementById("canvasHidden"), lt.xOut, cw, ch);
-  attachHover(document.getElementById("canvasHidden"), lt.xOut, cw, ch, document.getElementById("readoutHidden"), (r, c, v) => `Token[${r}] dim=${c} act=${v.toFixed(4)}`);
+  const cfg = MODEL_CONFIGS[vizState.configKey], lt = vizState.trace.layerTraces[vizState.selectedLayer], W = vizState.weights[vizState.selectedLayer];
+  const tokens = vizState.trace.tokens, tokLabels = tokens.map(t => t.text), T = tokens.length;
+  document.getElementById("layerFlowBadge").textContent = `Layer ${lt.layerIdx + 1}/${cfg.nLayers} · Cosine(X_in, X_out)=${lt.cosShift.toFixed(3)}`;
+
+  const nodes = [
+    { key: "in", t: `Input X^(${lt.layerIdx})`, s: `L2=${lt.norms.in.toFixed(2)}` },
+    { key: "ln1", t: "RMSNorm 1", s: `L2=${lt.norms.ln1.toFixed(2)}` },
+    { key: "mha", t: "MHA (Q,K,V,O)", s: `L2=${lt.norms.mha.toFixed(2)}` },
+    { key: "res1", t: "+ Residual", s: `L2=${lt.norms.res1.toFixed(2)}` },
+    { key: "mlp", t: "MLP (GELU)", s: `L2=${lt.norms.mlp.toFixed(2)}` },
+    { key: "out", t: `Output X^(${lt.layerIdx + 1})`, s: `L2=${lt.norms.out.toFixed(2)}` }
+  ];
+  document.getElementById("layerPipelineDiagram").innerHTML = nodes.map((n, i) => `${i > 0 ? '<span class="muted">→</span>' : ''}<div class="a2a-node ${vizState.selectedFlowNode === n.key ? "active" : ""}" style="min-width:125px;padding:8px 10px;" onclick="vizState.selectedFlowNode='${n.key}'; renderSelectedLayer();"><strong>${n.t}</strong><div style="font-size:11px;">${n.s}</div></div>`).join("");
+
+  const hv = document.getElementById("headSelect").value;
+  let attnMat;
+  if (hv === "mean") {
+    const d = new Float32Array(T * T);
+    lt.headsAttn.forEach(hm => { for (let i = 0; i < d.length; i++) d[i] += hm.data[i] / cfg.nHeads; });
+    attnMat = { rows: T, cols: T, data: d };
+  } else attnMat = lt.headsAttn[Number(hv)];
+
+  const ac = Math.max(16, Math.min(28, Math.floor(240 / T)));
+  drawAnnotatedMatrix(document.getElementById("canvasAttn"), attnMat, ac, ac, { mode: "attention", rowLabels: tokLabels, colLabels: tokLabels, padLeft: 76, padTop: 22 });
+  attachAnnotatedHover(document.getElementById("canvasAttn"), document.getElementById("readoutAttn"), (r, c, v) => `Query "${tokens[r].text}" → Key "${tokens[c].text}" = ${(v * 100).toFixed(1)}%`);
+
+  // Top 5 strongest attention links (excluding self-BOS trivial)
+  const pairs = [];
+  for (let r = 0; r < T; r++) for (let c = 0; c < T; c++) if (r !== c) pairs.push({ q: tokens[r].text, k: tokens[c].text, w: attnMat.data[r * T + c] });
+  pairs.sort((a, b) => b.w - a.w);
+  document.getElementById("topAttnPairs").innerHTML = `<strong>Strongest Token-to-Token Attention:</strong> ` +
+    pairs.slice(0, 4).map(p => `<span class="tonal-pill" style="margin:2px;">"${escapeHtml(p.q)}" → "${escapeHtml(p.k)}" (${(p.w * 100).toFixed(1)}%)</span>`).join(" ");
+
+  const stageMap = { in: lt.xIn, ln1: lt.ln1, mha: lt.mhaProj, res1: lt.res1, mlp: lt.mlpDown, out: lt.xOut };
+  const hMat = stageMap[vizState.selectedFlowNode] || lt.xOut;
+  document.getElementById("hiddenStageTitle").textContent = `Stage Tensor: ${vizState.selectedFlowNode.toUpperCase()} [${hMat.rows} × ${hMat.cols}]`;
+  const cw = Math.max(7, Math.floor(420 / hMat.cols)), ch = Math.max(15, Math.min(24, Math.floor(230 / T)));
+  drawAnnotatedMatrix(document.getElementById("canvasHidden"), hMat, cw, ch, { rowLabels: tokLabels, colLabels: Array.from({ length: hMat.cols }, (_, i) => `d${i}`), padLeft: 76, padTop: 18 });
+  attachAnnotatedHover(document.getElementById("canvasHidden"), document.getElementById("readoutHidden"), (r, c, v) => `Token[${r}] "${tokens[r].text}" · dim=${c} · act=${v.toFixed(4)}`);
+
+  const specs = [
+    { key: "W_Q", label: "Attention Query (W_Q)" }, { key: "W_K", label: "Attention Key (W_K)" },
+    { key: "W_V", label: "Attention Value (W_V)" }, { key: "W_O", label: "Attention Out (W_O)" },
+    { key: "W_up", label: "MLP Up-Proj (W_up)" }, { key: "W_down", label: "MLP Down-Proj (W_down)" }
+  ];
+  document.getElementById("layerWeightsGrid").innerHTML = specs.map(s => `<div class="weight-card ${vizState.selectedMatrixKey === s.key ? "active" : ""}" onclick="vizState.selectedMatrixKey='${s.key}'; renderSelectedLayer();"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;"><span>${s.label}</span><span class="muted">${W[s.key].rows}×${W[s.key].cols}</span></div><canvas id="th-${s.key}" class="heatmap"></canvas></div>`).join("");
+  specs.forEach(s => drawAnnotatedMatrix(document.getElementById(`th-${s.key}`), W[s.key], Math.max(2, Math.floor(190 / W[s.key].cols)), Math.max(2, Math.floor(95 / W[s.key].rows))));
+
+  const zm = W[vizState.selectedMatrixKey], st = matrixStats(zm);
+  document.getElementById("zoomMatrixTitle").textContent = `Layer ${vizState.selectedLayer + 1} · ${vizState.selectedMatrixKey} (Entire Weight Matrix)`;
+  document.getElementById("zoomMatrixShape").textContent = `[${zm.rows} × ${zm.cols}] = ${st.count.toLocaleString()} weights`;
+  const zw = Math.max(4, Math.min(11, Math.floor(720 / zm.cols))), zh = Math.max(4, Math.min(11, Math.floor(340 / zm.rows)));
+  drawAnnotatedMatrix(document.getElementById("canvasZoomWeight"), zm, zw, zh);
+  attachAnnotatedHover(document.getElementById("canvasZoomWeight"), document.getElementById("readoutZoomWeight"), (r, c, v) => `L${vizState.selectedLayer + 1} ${vizState.selectedMatrixKey}[row=${r}, col=${c}] = ${v.toFixed(5)}`);
+  document.getElementById("zoomMatrixStats").innerHTML = `<span>min: ${st.min.toFixed(4)}</span><span>max: ${st.max.toFixed(4)}</span><span>mean: ${st.mean.toFixed(4)}</span><span>std: ${st.std.toFixed(4)}</span><span>||W||_F: ${st.frob.toFixed(2)}</span><span>|w|&lt;0.05: ${st.sparsePct.toFixed(1)}%</span>`;
+}
+
+function toggleAllLayersView() {
+  vizState.showAllLayers = !vizState.showAllLayers;
+  document.getElementById("allLayersOverview").style.display = vizState.showAllLayers ? "block" : "none";
+  document.getElementById("btnAllLayersToggle").textContent = vizState.showAllLayers ? "Hide All Layers Matrix Grid" : "Show All Layers Matrix Grid";
+  if (vizState.showAllLayers) renderAllLayersGrid();
+}
+
+function renderAllLayersGrid() {
   const keys = ["W_Q", "W_K", "W_V", "W_O", "W_up", "W_down"];
-  document.getElementById("layerWeightsGrid").innerHTML = keys.map(k => `<div class="weight-card ${vizState.selectedMatrixKey === k ? "active" : ""}" onclick="vizState.selectedMatrixKey='${k}'; renderSelectedLayer();"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;"><span>${k}</span><span class="muted">${W[k].rows}×${W[k].cols}</span></div><canvas id="th-${k}" class="heatmap"></canvas></div>`).join("");
-  keys.forEach(k => drawMatrixCanvas(document.getElementById(`th-${k}`), W[k], Math.max(2, Math.floor(190 / W[k].cols)), Math.max(2, Math.floor(95 / W[k].rows))));
-  const zm = W[vizState.selectedMatrixKey];
-  document.getElementById("zoomMatrixTitle").textContent = `Layer ${vizState.selectedLayer + 1} · ${vizState.selectedMatrixKey}`;
-  document.getElementById("zoomMatrixShape").textContent = `[${zm.rows} × ${zm.cols}] = ${zm.data.length.toLocaleString()} weights`;
-  const zw = Math.max(4, Math.min(10, Math.floor(720 / zm.cols))), zh = Math.max(4, Math.min(10, Math.floor(340 / zm.rows)));
-  drawMatrixCanvas(document.getElementById("canvasZoomWeight"), zm, zw, zh);
-  attachHover(document.getElementById("canvasZoomWeight"), zm, zw, zh, document.getElementById("readoutZoomWeight"), (r, c, v) => `${vizState.selectedMatrixKey}[${r},${c}] = ${v.toFixed(5)}`);
+  document.getElementById("allLayersGridContainer").innerHTML = vizState.weights.map((W, lIdx) => `
+    <div style="margin-bottom:12px;"><strong style="font-size:12px;color:var(--md-sys-color-primary);">Layer ${lIdx + 1}</strong>
+      <div class="all-weights-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:6px;">
+        ${keys.map(k => `<div class="weight-card" onclick="vizState.selectedLayer=${lIdx}; vizState.selectedMatrixKey='${k}'; runTransformerVisualizer();"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:4px;"><span>${k}</span><span class="muted">${W[k].rows}×${W[k].cols}</span></div><canvas id="all-l${lIdx}-${k}" class="heatmap"></canvas></div>`).join("")}
+      </div>
+    </div>`).join("");
+  vizState.weights.forEach((W, lIdx) => keys.forEach(k => drawAnnotatedMatrix(document.getElementById(`all-l${lIdx}-${k}`), W[k], Math.max(1, Math.floor(130 / W[k].cols)), Math.max(1, Math.floor(70 / W[k].rows)))));
 }
 
 // ===================== LIVE REAL LLM TOP-10 PREDICTOR =====================
@@ -1481,13 +1783,120 @@ self.onmessage = async (event) => {
 `;
 
 let llmWorker = null, llmState = { loaded: false, generating: false, prompt: "", steps: [], selectedStepIdx: -1 };
-function onExecutionModeChange() {
-  const isRemote = document.getElementById("llmExecutionMode").value === "remote_api";
-  document.getElementById("browserDeviceWrap").style.display = isRemote ? "none" : "flex";
-  document.getElementById("browserLoadBtnWrap").style.display = isRemote ? "none" : "flex";
-  document.getElementById("customHostWrap").style.display = isRemote ? "none" : "block";
-  document.getElementById("remoteApiWrap").style.display = isRemote ? "block" : "none";
+function toggleGeminiKeyVis() {
+  const inp = document.getElementById("geminiApiKey");
+  const btn = document.getElementById("btnToggleKeyVis");
+  const isPass = inp.type === "password";
+  inp.type = isPass ? "text" : "password";
+  btn.textContent = isPass ? "Hide" : "Show";
 }
+function saveGeminiKeyIfChecked() {
+  const chk = document.getElementById("chkSaveGeminiKey").checked;
+  const val = document.getElementById("geminiApiKey").value;
+  if (chk && val) sessionStorage.setItem("gemini_api_key", val);
+  else sessionStorage.removeItem("gemini_api_key");
+}
+(function restoreGeminiKey() {
+  try {
+    const saved = sessionStorage.getItem("gemini_api_key");
+    if (saved) document.getElementById("geminiApiKey").value = saved;
+  } catch (_e) {}
+})();
+
+function onExecutionModeChange() {
+  const mode = document.getElementById("llmExecutionMode").value;
+  const isGemini = mode === "gemini_api";
+  const isBrowser = mode === "browser";
+  const isRemote = mode === "remote_api";
+  document.getElementById("geminiModelWrap").style.display = isGemini ? "flex" : "none";
+  document.getElementById("geminiApiWrap").style.display = isGemini ? "block" : "none";
+  document.getElementById("browserModelWrap").style.display = isBrowser ? "flex" : "none";
+  document.getElementById("browserDeviceWrap").style.display = isBrowser ? "flex" : "none";
+  document.getElementById("browserLoadBtnWrap").style.display = isBrowser ? "flex" : "none";
+  document.getElementById("customHostWrap").style.display = isBrowser ? "block" : "none";
+  document.getElementById("remoteApiWrap").style.display = isRemote ? "block" : "none";
+  document.getElementById("llmStatusPill").textContent = isGemini
+    ? "Gemini API Ready · Paste API Key & Click ▶ Run"
+    : (isRemote ? "Remote Inference Mode" : (llmState.loaded ? "Ready (In-Browser)" : "Not loaded · Click Load Model"));
+}
+
+async function runGeminiApiGeneration(fullPrompt, maxNewTokens, temperature) {
+  const apiKey = document.getElementById("geminiApiKey").value.trim();
+  const modelId = document.getElementById("geminiModelSelect").value;
+  if (!apiKey) {
+    alert("Please enter your Google Gemini API key (get one free at aistudio.google.com/apikey).");
+    return;
+  }
+  llmState.generating = true;
+  document.getElementById("btnRunLive").disabled = true;
+  document.getElementById("btnStepLive").disabled = true;
+  document.getElementById("llmProgressWrap").style.display = "flex";
+  document.getElementById("llmProgressBar").style.width = "65%";
+  document.getElementById("llmProgressText").textContent = `Calling ${modelId}...`;
+  document.getElementById("llmStatusPill").textContent = `Running ${modelId} via Gemini API...`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const payload = {
+      contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
+      generationConfig: {
+        maxOutputTokens: maxNewTokens,
+        temperature,
+        responseLogprobs: true,
+        logprobs: 10
+      }
+    };
+    const t0 = performance.now();
+    const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+    const dtSec = Math.max(0.01, (performance.now() - t0) / 1000);
+    const cand = data.candidates?.[0];
+    const lpRes = cand?.logprobsResult;
+
+    if (lpRes?.chosenCandidates?.length) {
+      const tops = lpRes.topCandidates || [];
+      lpRes.chosenCandidates.forEach((ch, idx) => {
+        const chosenProb = Math.exp(ch.logProbability ?? 0);
+        const chosen = { id: ch.tokenId ?? -1, token: ch.token ?? "", prob: chosenProb, logit: ch.logProbability ?? 0 };
+        const rawCands = tops[idx]?.candidates || [];
+        const top10 = rawCands.slice(0, 10).map((t, r) => ({
+          id: t.tokenId ?? r,
+          token: t.token ?? "",
+          prob: Math.exp(t.logProbability ?? -10),
+          logit: t.logProbability ?? -10
+        }));
+        if (!top10.length) top10.push(chosen);
+        llmState.steps.push({ step: llmState.steps.length + 1, chosen, top10, tokPerSec: lpRes.chosenCandidates.length / dtSec });
+      });
+      document.getElementById("llmSpeedPill").textContent = `${(lpRes.chosenCandidates.length / dtSec).toFixed(1)} tok/s`;
+      document.getElementById("llmStatusPill").textContent = `${modelId} · ${lpRes.chosenCandidates.length} tokens with Top-10 logprobs`;
+    } else {
+      const textOut = (cand?.content?.parts || []).map(p => p.text || "").join("");
+      if (!textOut) throw new Error("Empty response from Gemini API.");
+      const words = textOut.match(/\S+\s*/g) || [textOut];
+      words.forEach(w => {
+        const chosen = { id: 0, token: w, prob: 1.0, logit: 0.0 };
+        llmState.steps.push({ step: llmState.steps.length + 1, chosen, top10: [chosen], tokPerSec: words.length / dtSec });
+      });
+      document.getElementById("llmStatusPill").textContent = `${modelId} · Generated (logprobs not returned by this preview model)`;
+    }
+
+    document.getElementById("llmProgressBar").style.width = "100%";
+    document.getElementById("llmProgressText").textContent = "Done";
+    llmState.selectedStepIdx = llmState.steps.length - 1;
+    renderLiveOutput();
+    if (llmState.selectedStepIdx >= 0) renderTop10Panel(llmState.selectedStepIdx);
+  } catch (err) {
+    document.getElementById("llmStatusPill").textContent = `Gemini Error: ${err.message}`;
+    document.getElementById("llmProgressText").textContent = "Error";
+  } finally {
+    llmState.generating = false;
+    document.getElementById("btnRunLive").disabled = false;
+    document.getElementById("btnStepLive").disabled = false;
+  }
+}
+
 function ensureLlmWorker() {
   if (llmWorker) return llmWorker;
   llmWorker = new Worker(URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" })), { type: "module" });
@@ -1555,6 +1964,7 @@ function startGeneration(maxNewTokens, append) {
   if (!append) { llmState.prompt = document.getElementById("livePromptInput").value; llmState.steps = []; llmState.selectedStepIdx = -1; renderLiveOutput(); }
   const fullPrompt = llmState.prompt + llmState.steps.map(s => s.chosen.token).join("");
   const temp = parseFloat(document.getElementById("liveTemp").value);
+  if (mode === "gemini_api") { runGeminiApiGeneration(fullPrompt, maxNewTokens, temp); return; }
   if (mode === "remote_api") { runRemoteApiGeneration(fullPrompt, maxNewTokens, temp); return; }
   if (!llmState.loaded) { alert("Click 'Load Real Model Weights' first."); return; }
   if (llmState.generating) return;
