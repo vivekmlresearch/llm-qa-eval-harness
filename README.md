@@ -1,6 +1,6 @@
 # LLM Evaluation & Interpretability (`v3.2`)
 
-An enterprise-grade, Material 3 Expressive **LLM Evaluation, Interpretability & Compute Research Suite** combining a zero-server browser workbench (`index.html`), a versioned Python QA evaluation harness (`eval_harness/`), live next-token probability prediction (Google Gemini API + in-browser WebGPU/WASM open weights), transformer layer weight heatmaps, and an interactive **JAX · Flax NNX · Tunix · MaxText** lab.
+An enterprise-grade, Material 3 Expressive **LLM Evaluation, Interpretability & Compute Research Suite** combining a zero-server browser workbench (`index.html`), a versioned Python QA evaluation harness (`eval_harness/`), live next-token probability prediction (Google Gemini API + in-browser WebGPU/WASM open weights), transformer layer weight heatmaps, and an interactive **JAX · Flax NNX · Tunix · MaxText** lab..
 
 **Live Interactive App (GitHub Pages):** https://vivekmlresearch.github.io/llm-qa-eval-harness/
 
