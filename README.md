@@ -2,6 +2,8 @@
 
 A versioned, testable evaluation harness for question-answering (QA) apps.
 
+**Build Using Antigravity:** https://vivekmlresearch.github.io/llm-qa-eval-harness/
+
 ## Features
 
 - **Multi-metric scoring**: Scores every test case on **faithfulness**, **relevance**, and **completeness** against a reference answer.
