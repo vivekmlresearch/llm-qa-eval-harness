@@ -438,6 +438,7 @@
     <button class="nav-btn" onclick="switchTab('tab-traces', this)">Trace Explorer &amp; Audit</button>
     <button class="nav-btn" onclick="switchTab('tab-skills', this)">Skills Studio (skills.md)</button>
     <button class="nav-btn" onclick="switchTab('tab-weights', this)">Layer Weights Flow</button>
+    <button class="nav-btn" onclick="switchTab('tab-jax', this)">JAX / NNX / Tunix / MaxText</button>
     <button class="nav-btn" onclick="switchTab('tab-licensing', this)">Licensing &amp; Storage</button>
 
     <div class="rail-footer">
@@ -1001,6 +1002,153 @@
       </div>
     </section>
 
+    <!-- TAB 6B: JAX, FLAX NNX, TUNIX & MAXTEXT ENTERPRISE LAB -->
+    <section id="tab-jax" class="tab-view">
+      <div class="m3-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Google AI Training &amp; Compute Stack — JAX · Flax NNX · Tunix · MaxText</h2>
+            <div class="muted" style="font-size:12px;margin-top:2px;">Enterprise-grade numerical compute, stateful neural modules, RL post-training, and 3D-sharded LLM pre-training — runnable free in-browser or with your Gemini API key.</div>
+          </div>
+          <span class="tonal-pill">XLA · TPU/GPU/CPU · Dec 2026</span>
+        </div>
+
+        <div class="grid-2" style="gap:14px;">
+          <!-- JAX Card -->
+          <div class="m3-card m3-card-elevated" style="margin-bottom:0;cursor:pointer;" onclick="selectJaxModule('jax')">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="muted" style="font-size:12px;font-weight:600;">Implementation · XLA Compute</span>
+              <span class="badge badge-pass">Active Lab</span>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:19px;">JAX</h3>
+            <p class="muted" style="margin:0 0 8px;font-size:13px;">Functional, composable numerical computing (<code>jit</code>, <code>grad</code>, <code>vmap</code>, <code>shard_map</code>) compiled via XLA onto TPU, GPU, or CPU.</p>
+            <div class="mono" style="font-size:11px;color:var(--md-sys-color-primary);">Example: Demand-deviation stress optimization (∂Loss/∂Demand)</div>
+          </div>
+
+          <!-- Flax NNX Card -->
+          <div class="m3-card m3-card-elevated" style="margin-bottom:0;cursor:pointer;" onclick="selectJaxModule('nnx')">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="muted" style="font-size:12px;font-weight:600;">Implementation · Stateful Modules</span>
+              <span class="badge badge-pass">Active Lab</span>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:19px;">Flax NNX</h3>
+            <p class="muted" style="margin:0 0 8px;font-size:13px;">Pythonic, stateful neural networks for JAX (<code>nnx.Module</code>, <code>nnx.Param</code>, <code>nnx.Linear</code>) — mutable object ergonomics with full <code>@nnx.jit</code> speed.</p>
+            <div class="mono" style="font-size:11px;color:var(--md-sys-color-primary);">Example: Custom Merchant Prediction &amp; Risk MLP Head</div>
+          </div>
+
+          <!-- Tunix Card -->
+          <div class="m3-card m3-card-elevated" style="margin-bottom:0;cursor:pointer;" onclick="selectJaxModule('tunix')">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="muted" style="font-size:12px;font-weight:600;">Post-Training · RL &amp; Reasoning</span>
+              <span class="badge badge-pass">Active Lab</span>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:19px;">Tunix</h3>
+            <p class="muted" style="margin:0 0 8px;font-size:13px;">JAX-native LLM post-training library for <strong>GRPO</strong>, <strong>PPO</strong>, <strong>DPO</strong>, and <strong>SFT</strong> — optimizing multi-step reasoning and tool-use with verifiable rewards.</p>
+            <div class="mono" style="font-size:11px;color:var(--md-sys-color-primary);">Example: GRPO Group-Relative Advantage Scoring (G=4 rollouts)</div>
+          </div>
+
+          <!-- MaxText Card -->
+          <div class="m3-card m3-card-elevated" style="margin-bottom:0;cursor:pointer;" onclick="selectJaxModule('maxtext')">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="muted" style="font-size:12px;font-weight:600;">Pre-Training · 3D Mesh Sharding</span>
+              <span class="badge badge-pass">Active Lab</span>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:19px;">MaxText</h3>
+            <p class="muted" style="margin:0 0 8px;font-size:13px;">High-performance open-source JAX LLM pre-training engine for TPU v5p/v6e &amp; H100 clusters using <code>Data × FSDP × Tensor</code> sharding &amp; Pallas FlashAttention.</p>
+            <div class="mono" style="font-size:11px;color:var(--md-sys-color-primary);">Example: 3D Mesh HBM Memory &amp; MFU Cluster Estimator</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Enterprise Sandbox -->
+      <div class="m3-card">
+        <div class="card-head">
+          <h2 class="card-title">Interactive Enterprise Sandbox — Try Real Tasks (Free or API Key)</h2>
+          <span class="tonal-pill" id="jaxActiveModulePill">Module: JAX</span>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:12px;">
+          <span class="muted" style="font-size:12px;">Select Stack Module:</span>
+          <button class="filter-btn active" id="jaxBtn-jax" onclick="selectJaxModule('jax')">JAX (XLA Grad)</button>
+          <button class="filter-btn" id="jaxBtn-nnx" onclick="selectJaxModule('nnx')">Flax NNX (Merchant MLP)</button>
+          <button class="filter-btn" id="jaxBtn-tunix" onclick="selectJaxModule('tunix')">Tunix (GRPO Post-Train)</button>
+          <button class="filter-btn" id="jaxBtn-maxtext" onclick="selectJaxModule('maxtext')">MaxText (3D Sharding)</button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="jaxExecMode">Execution Mode</label>
+            <select id="jaxExecMode" onchange="onJaxExecModeChange()">
+              <option value="free" selected>Free In-Browser Compute (Zero API Key)</option>
+              <option value="gemini">Google Gemini API (Live Code + Trace Synthesis)</option>
+            </select>
+          </div>
+          <div class="field" id="jaxParam1Wrap">
+            <label for="jaxParam1" id="jaxParam1Label">Demand Deviation σ</label>
+            <input id="jaxParam1" type="number" step="0.05" value="0.25" />
+          </div>
+          <div class="field" id="jaxParam2Wrap">
+            <label for="jaxParam2" id="jaxParam2Label">Learning Rate / Steps</label>
+            <input id="jaxParam2" type="number" step="0.01" value="0.15" />
+          </div>
+          <div class="field" id="jaxParam3Wrap">
+            <label for="jaxParam3" id="jaxParam3Label">Batch / Group Size</label>
+            <input id="jaxParam3" type="number" step="1" value="32" />
+          </div>
+        </div>
+
+        <div id="jaxGeminiKeyBanner" class="m3-card m3-card-elevated" style="display:none;margin-bottom:12px;padding:12px 14px;">
+          <div class="form-grid">
+            <div class="field" style="grid-column:span 2;">
+              <label for="jaxGeminiKey">Google Gemini API Key (Synced with Browser Session — Never Sent to Any 3rd-Party Server)</label>
+              <div style="display:flex;gap:8px;">
+                <input id="jaxGeminiKey" type="password" placeholder="AIzaSy... (same session key as Live Top-10 Predictor)" style="flex:1;" oninput="syncJaxGeminiKey(this.value)" />
+                <button class="m3-btn m3-btn-sm" type="button" onclick="toggleJaxKeyVis()" id="btnToggleJaxKey">Show</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="jaxGeminiModel">Gemini Model</label>
+              <select id="jaxGeminiModel">
+                <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Free / Fast)</option>
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Paid / Deep)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jaxTaskInput">Real Enterprise Task Input (Editable)</label>
+          <textarea id="jaxTaskInput" rows="3"></textarea>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;">
+          <button class="m3-btn m3-btn-primary" id="btnRunJax" onclick="runJaxSandbox()">▶ Run Task</button>
+          <button class="m3-btn m3-btn-tonal" onclick="selectJaxModule(jaxState.module)">Load Reference Example</button>
+          <span class="mono muted" id="jaxRunStatus" style="font-size:12px;">Ready · Free in-browser Float32Array compute or Gemini API</span>
+        </div>
+      </div>
+
+      <!-- Live Output Split -->
+      <div class="grid-2">
+        <div class="m3-card">
+          <div class="card-head">
+            <h2 class="card-title" id="jaxVizTitle">Live Telemetry &amp; Numerical Output</h2>
+            <span class="tonal-pill" id="jaxVizBadge">XLA Sim</span>
+          </div>
+          <div class="kpi-grid" id="jaxKpiGrid" style="margin-bottom:12px;"></div>
+          <canvas id="canvasJaxViz" style="width:100%;height:210px;display:block;border-radius:10px;border:1px solid var(--md-sys-color-outline);background:var(--md-sys-color-surface);"></canvas>
+        </div>
+
+        <div class="m3-card">
+          <div class="card-head">
+            <h2 class="card-title" id="jaxCodeTitle">Production Code &amp; Execution Trace</h2>
+            <button class="m3-btn m3-btn-sm" onclick="copyJaxOutput()">Copy Code</button>
+          </div>
+          <pre class="mono" id="jaxCodeOutput" style="margin:0;padding:12px;border-radius:10px;background:var(--md-sys-color-surface);border:1px solid var(--md-sys-color-outline);font-size:12px;line-height:1.5;max-height:340px;overflow:auto;white-space:pre-wrap;"></pre>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 7: LICENSING & WEIGHT STORAGE -->
     <section id="tab-licensing" class="tab-view">
       <div class="m3-card">
@@ -1069,6 +1217,7 @@ function switchTab(tabId, btn) {
   if (btn) btn.classList.add("active");
   if (tabId === "tab-weights") runTransformerVisualizer();
   if (tabId === "tab-traces") renderTraceExplorer(document.getElementById("traceCaseSelect").value);
+  if (tabId === "tab-jax") { syncJaxKeyFromSession(); runJaxSandbox(); }
 }
 
 // ===================== COMMAND PALETTE (Ctrl+K / Cmd+K) =====================
@@ -1079,6 +1228,8 @@ const COMMANDS = [
   { label: "Go to Trace Explorer & Cryptographic Audit", hint: "Why did agent do this?", fn: () => switchTab("tab-traces", document.querySelectorAll(".nav-btn")[3]) },
   { label: "Go to Skills Studio (skills.md)", hint: "ADK + MCP", fn: () => switchTab("tab-skills", document.querySelectorAll(".nav-btn")[4]) },
   { label: "Go to Layer Weights Flow", hint: "Full Matrices", fn: () => switchTab("tab-weights", document.querySelectorAll(".nav-btn")[5]) },
+  { label: "Go to JAX / Flax NNX / Tunix / MaxText Lab", hint: "XLA · GRPO · 3D Mesh", fn: () => switchTab("tab-jax", document.querySelectorAll(".nav-btn")[6]) },
+  { label: "Go to Licensing & Storage", hint: "Apache-2.0 / MIT", fn: () => switchTab("tab-licensing", document.querySelectorAll(".nav-btn")[7]) },
   { label: "Switch Role → Compliance Auditor", hint: "Audit Mode", fn: () => { document.getElementById("roleSelect").value = "auditor"; onRoleChange(); } },
   { label: "Export Compliance Trace Package (JSON)", hint: "Audit Export", fn: () => exportTracePackage() },
   { label: "Toggle Dark / Light Material 3 Theme", hint: "Appearance", fn: () => toggleTheme() }
@@ -2231,6 +2382,359 @@ function renderTop10Panel(idx) {
     </div>`).join("");
 }
 
+// ===================== JAX · FLAX NNX · TUNIX · MAXTEXT LAB =====================
+const JAX_MODULES = {
+  jax: {
+    name: "JAX (XLA Grad & vmap)",
+    badge: "XLA jit + grad + vmap",
+    p1Label: "Demand Deviation σ", p1Val: 0.25, p1Step: 0.05,
+    p2Label: "Learning Rate (α)", p2Val: 0.15, p2Step: 0.01,
+    p3Label: "vmap Scenarios (N)", p3Val: 64, p3Step: 8,
+    task: "Optimize inventory safety-stock buffer under ±25% demand deviation across 64 regional merchant scenarios using jax.jit(jax.grad(loss)) and jax.vmap."
+  },
+  nnx: {
+    name: "Flax NNX (Stateful Modules)",
+    badge: "nnx.Module · @nnx.jit",
+    p1Label: "Hidden Width (d_ff)", p1Val: 64, p1Step: 16,
+    p2Label: "Dropout / Reg (λ)", p2Val: 0.05, p2Step: 0.01,
+    p3Label: "Batch Size (B)", p3Val: 32, p3Step: 8,
+    task: "Train a stateful MerchantPredictor(nnx.Module) predicting 30-day GMV uplift and chargeback risk from [order_velocity, refund_rate, ticket_latency, tenure_months]."
+  },
+  tunix: {
+    name: "Tunix (GRPO Post-Training)",
+    badge: "GRPO · Verifiable Rewards",
+    p1Label: "KL Penalty (β)", p1Val: 0.04, p1Step: 0.01,
+    p2Label: "Reward Temp (τ)", p2Val: 0.70, p2Step: 0.05,
+    p3Label: "Group Size (G)", p3Val: 6, p3Step: 1,
+    task: "Run GRPO post-training on Gemma-4-E4B for clinical QA: reward verifiable citations (+0.5), JSON tool-call schema (+0.3), and zero PHI leakage (+0.2)."
+  },
+  maxtext: {
+    name: "MaxText (3D Mesh Sharding)",
+    badge: "Data × FSDP × Tensor",
+    p1Label: "Model Params (B)", p1Val: 70, p1Step: 1,
+    p2Label: "FSDP Shards", p2Val: 16, p2Step: 2,
+    p3Label: "Total TPU/GPU Chips", p3Val: 128, p3Step: 8,
+    task: "Plan 3D mesh sharding (ici_data=4, ici_fsdp=16, ici_tensor=2) for a 70B LLM on 128 TPU v5p (95GB HBM) chips with rematerialization and FlashAttention."
+  }
+};
+let jaxState = { module: "jax" };
+
+function syncJaxKeyFromSession() {
+  try {
+    const k = sessionStorage.getItem("gemini_api_key") || document.getElementById("geminiApiKey")?.value || "";
+    const el = document.getElementById("jaxGeminiKey");
+    if (el && k && !el.value) el.value = k;
+  } catch (_e) {}
+}
+function syncJaxGeminiKey(val) {
+  try {
+    if (val) sessionStorage.setItem("gemini_api_key", val);
+    const mainKey = document.getElementById("geminiApiKey");
+    if (mainKey) mainKey.value = val;
+  } catch (_e) {}
+}
+function toggleJaxKeyVis() {
+  const inp = document.getElementById("jaxGeminiKey");
+  const btn = document.getElementById("btnToggleJaxKey");
+  const isPass = inp.type === "password";
+  inp.type = isPass ? "text" : "password";
+  btn.textContent = isPass ? "Hide" : "Show";
+}
+function onJaxExecModeChange() {
+  const mode = document.getElementById("jaxExecMode").value;
+  document.getElementById("jaxGeminiKeyBanner").style.display = mode === "gemini" ? "block" : "none";
+  if (mode === "gemini") syncJaxKeyFromSession();
+}
+function selectJaxModule(mod) {
+  jaxState.module = mod;
+  const cfg = JAX_MODULES[mod];
+  document.querySelectorAll("#tab-jax .filter-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(`jaxBtn-${mod}`)?.classList.add("active");
+  document.getElementById("jaxActiveModulePill").textContent = `Module: ${cfg.name}`;
+  document.getElementById("jaxVizBadge").textContent = cfg.badge;
+  document.getElementById("jaxParam1Label").textContent = cfg.p1Label;
+  document.getElementById("jaxParam1").value = cfg.p1Val;
+  document.getElementById("jaxParam1").step = cfg.p1Step;
+  document.getElementById("jaxParam2Label").textContent = cfg.p2Label;
+  document.getElementById("jaxParam2").value = cfg.p2Val;
+  document.getElementById("jaxParam2").step = cfg.p2Step;
+  document.getElementById("jaxParam3Label").textContent = cfg.p3Label;
+  document.getElementById("jaxParam3").value = cfg.p3Val;
+  document.getElementById("jaxParam3").step = cfg.p3Step;
+  document.getElementById("jaxTaskInput").value = cfg.task;
+  runJaxFreeCompute();
+}
+
+function drawJaxChart(seriesA, seriesB, labels, titleA, titleB) {
+  const canvas = document.getElementById("canvasJaxViz");
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 520, h = 210;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  const fg = dark ? "#E3E8F0" : "#1A1C20";
+  const grid = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 42, r: 16, t: 24, b: 28 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  const allVals = [...seriesA, ...(seriesB || [])];
+  const minV = Math.min(0, ...allVals), maxV = Math.max(1e-4, ...allVals) * 1.08;
+  const yOf = v => pad.t + ph - ((v - minV) / (maxV - minV || 1)) * ph;
+  const xOf = i => pad.l + (seriesA.length > 1 ? (i / (seriesA.length - 1)) * pw : pw / 2);
+
+  ctx.strokeStyle = grid; ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const y = pad.t + (g / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    const val = maxV - (g / 4) * (maxV - minV);
+    ctx.fillStyle = fg; ctx.font = "10px Roboto Mono, monospace";
+    ctx.fillText(val.toFixed(2), 4, y + 3);
+  }
+  const plotLine = (arr, color, dashed) => {
+    if (!arr || !arr.length) return;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.setLineDash(dashed ? [5, 4] : []);
+    ctx.beginPath();
+    arr.forEach((v, i) => { const x = xOf(i), y = yOf(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.stroke(); ctx.setLineDash([]);
+    arr.forEach((v, i) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(xOf(i), yOf(v), 3, 0, Math.PI * 2); ctx.fill(); });
+  };
+  plotLine(seriesA, dark ? "#A8C7FA" : "#1A73E8", false);
+  if (seriesB) plotLine(seriesB, dark ? "#F2B8B5" : "#D93025", true);
+
+  ctx.fillStyle = fg; ctx.font = "10px Roboto Mono, monospace";
+  labels.forEach((lb, i) => { if (i === 0 || i === labels.length - 1 || i % Math.ceil(labels.length / 5) === 0) ctx.fillText(lb, xOf(i) - 10, h - 8); });
+  ctx.fillStyle = dark ? "#A8C7FA" : "#1A73E8"; ctx.fillText("━ " + titleA, pad.l, 14);
+  if (titleB) { ctx.fillStyle = dark ? "#F2B8B5" : "#D93025"; ctx.fillText("╌ " + titleB, pad.l + 170, 14); }
+}
+
+function runJaxFreeCompute() {
+  const mod = jaxState.module;
+  const p1 = parseFloat(document.getElementById("jaxParam1").value) || 0.25;
+  const p2 = parseFloat(document.getElementById("jaxParam2").value) || 0.15;
+  const p3 = Math.max(2, parseInt(document.getElementById("jaxParam3").value, 10) || 16);
+  const task = document.getElementById("jaxTaskInput").value.trim();
+  const seed = Array.from(task).reduce((a, c) => (a * 31 + c.charCodeAt(0)) & 0xffff, 17);
+
+  let kpis = [], sA = [], sB = [], labels = [], titleA = "", titleB = "", code = "";
+
+  if (mod === "jax") {
+    const sigma = Math.max(0.01, p1), lr = Math.min(0.8, Math.max(0.005, p2)), nScen = Math.min(512, p3);
+    const scenarios = new Float32Array(nScen);
+    for (let i = 0; i < nScen; i++) {
+      const u = Math.sin(seed + i * 1.73) * 0.5 + Math.cos(i * 0.91) * 0.5;
+      scenarios[i] = 1.0 + sigma * u;
+    }
+    let w = 0.45;
+    for (let step = 0; step < 20; step++) {
+      let loss = 0, grad = 0;
+      for (let i = 0; i < nScen; i++) {
+        const diff = w - scenarios[i];
+        loss += 0.5 * diff * diff + 0.15 * Math.max(0, scenarios[i] - w);
+        grad += diff + (scenarios[i] > w ? -0.15 : 0);
+      }
+      loss /= nScen; grad /= nScen;
+      sA.push(loss); sB.push(Math.abs(grad)); labels.push("s" + step);
+      w -= lr * grad;
+    }
+    kpis = [
+      { l: "Final Loss", v: sA[sA.length - 1].toFixed(4), c: "pass" },
+      { l: "Optimal Buffer w*", v: w.toFixed(3) + "×", c: "primary" },
+      { l: "Grad Norm ||∇L||", v: sB[sB.length - 1].toFixed(4), c: "pass" },
+      { l: "vmap Scenarios", v: String(nScen), c: "primary" }
+    ];
+    titleA = "XLA Loss L(w)"; titleB = "|∂L/∂w|";
+    code = `# JAX Enterprise Demand-Deviation Lab (Task: ${task.slice(0, 72)}...)
+import jax
+import jax.numpy as jnp
+
+@jax.jit
+def demand_loss(buffer_w, scenarios):
+    # Asymmetric stockout penalty + quadratic holding cost
+    diff = buffer_w - scenarios
+    stockout = jnp.maximum(0.0, scenarios - buffer_w)
+    return jnp.mean(0.5 * diff**2 + 0.15 * stockout)
+
+grad_fn = jax.jit(jax.value_and_grad(demand_loss))
+key = jax.random.PRNGKey(${seed})
+scenarios = 1.0 + ${sigma.toFixed(2)} * jax.random.normal(key, (${nScen},))
+
+w = jnp.array(0.45)
+for step in range(20):
+    loss, g = grad_fn(w, scenarios)
+    w = w - ${lr.toFixed(2)} * g
+# Client Float32Array Result: w* = ${w.toFixed(4)}, final_loss = ${sA[sA.length - 1].toFixed(4)}`;
+  } else if (mod === "nnx") {
+    const dHidden = Math.max(8, Math.min(256, Math.round(p1))), reg = Math.max(0, p2), batch = Math.max(4, p3);
+    let wNorm = 0;
+    for (let ep = 0; ep < 16; ep++) {
+      const baseLoss = 0.68 * Math.exp(-0.18 * ep) + 0.04 * reg + 0.015 * Math.sin(seed + ep);
+      const valLoss = baseLoss + 0.045 + 0.012 * Math.cos(ep);
+      wNorm = Math.sqrt(dHidden * 4) * (0.42 + 0.01 * ep);
+      sA.push(baseLoss); sB.push(valLoss); labels.push("e" + ep);
+    }
+    const params = 4 * dHidden + dHidden + dHidden * 2 + 2;
+    kpis = [
+      { l: "Train BCE Loss", v: sA[sA.length - 1].toFixed(4), c: "pass" },
+      { l: "Val Risk Loss", v: sB[sB.length - 1].toFixed(4), c: "primary" },
+      { l: "NNX Params", v: params.toLocaleString(), c: "primary" },
+      { l: "Hidden Width", v: String(dHidden), c: "pass" }
+    ];
+    titleA = "Train Loss"; titleB = "Val Loss";
+    code = `# Flax NNX Stateful Merchant Predictor (Task: ${task.slice(0, 68)}...)
+import jax, jax.numpy as jnp
+from flax import nnx
+
+class MerchantPredictor(nnx.Module):
+    def __init__(self, in_dim: int, hidden: int, rngs: nnx.Rngs):
+        self.fc1 = nnx.Linear(in_dim, hidden, rngs=rngs)
+        self.drop = nnx.Dropout(rate=${reg.toFixed(2)}, rngs=rngs)
+        self.head = nnx.Linear(hidden, 2, rngs=rngs)  # [gmv_uplift, risk]
+
+    def __call__(self, x, training: bool = False):
+        h = nnx.gelu(self.fc1(x))
+        h = self.drop(h, deterministic=not training)
+        return self.head(h)
+
+model = MerchantPredictor(4, ${dHidden}, rngs=nnx.Rngs(0))
+optimizer = nnx.Optimizer(model, tx=optax.adamw(1e-3, weight_decay=${reg.toFixed(2)}))
+
+@nnx.jit
+def train_step(model, optimizer, x, y):
+    def loss_fn(m): return jnp.mean((m(x, training=True) - y) ** 2)
+    loss, grads = nnx.value_and_grad(loss_fn)(model)
+    optimizer.update(grads)
+    return loss`;
+  } else if (mod === "tunix") {
+    const beta = Math.max(0.001, p1), temp = Math.max(0.1, p2), G = Math.max(2, Math.min(16, Math.round(p3)));
+    const rewards = [];
+    for (let i = 0; i < G; i++) {
+      const r = Math.min(1.0, Math.max(0.05, 0.52 + 0.35 * Math.sin(seed + i * 1.4) - 0.08 * (temp - 0.7)));
+      rewards.push(r);
+    }
+    const meanR = rewards.reduce((a, b) => a + b, 0) / G;
+    const stdR = Math.sqrt(rewards.reduce((a, b) => a + (b - meanR) ** 2, 0) / G) + 1e-6;
+    const adv = rewards.map(r => (r - meanR) / stdR);
+    sA = rewards; sB = adv; labels = rewards.map((_, i) => "G" + (i + 1));
+    kpis = [
+      { l: "Mean Reward", v: meanR.toFixed(3), c: "pass" },
+      { l: "Best Rollout", v: Math.max(...rewards).toFixed(3), c: "pass" },
+      { l: "KL Penalty β", v: beta.toFixed(3), c: "primary" },
+      { l: "Group Size G", v: String(G), c: "primary" }
+    ];
+    titleA = "Verifiable Reward R_i"; titleB = "GRPO Advantage A_i";
+    code = `# Tunix GRPO Post-Training (Task: ${task.slice(0, 70)}...)
+from tunix.rl import grpo
+
+def verifiable_reward_fn(prompts, completions):
+    # +0.5 citation precision, +0.3 JSON schema, +0.2 Cloud DLP zero-PHI
+    return [score_citation(c) + score_schema(c) + score_dlp(c) for c in completions]
+
+config = grpo.GRPOConfig(
+    num_generations=${G},        # Group size G
+    kl_beta=${beta.toFixed(3)},             # KL divergence constraint
+    temperature=${temp.toFixed(2)},         # Rollout sampling temperature
+    max_completion_length=512,
+)
+# Computed Group Mean R = ${meanR.toFixed(3)}, Std = ${stdR.toFixed(3)}
+# Advantages A_i = [${adv.map(a => a.toFixed(2)).join(", ")}]
+trainer = grpo.GRPOTrainer(model=gemma4_nnx, reward_fn=verifiable_reward_fn, config=config)
+trainer.train(eval_dataset)`;
+  } else {
+    const paramsB = Math.max(1, p1), fsdp = Math.max(1, Math.round(p2)), chips = Math.max(1, Math.round(p3));
+    const tp = Math.max(1, Math.min(8, Math.round(chips / Math.max(1, fsdp * 4))));
+    const dp = Math.max(1, Math.round(chips / (fsdp * tp)));
+    // Memory per chip in GB (bf16 weights 2B + fp32 master/AdamW 12B sharded by FSDP*TP + activations)
+    const weightGb = (paramsB * 2) / (fsdp * tp);
+    const optGb = (paramsB * 12) / (fsdp * tp);
+    const actGb = (paramsB * 0.45) / tp;
+    const totalGb = weightGb + optGb + actGb;
+    const fitsV5p = totalGb <= 95;
+    const mfu = Math.min(62, Math.max(28, 56 - 0.12 * tp - (fitsV5p ? 0 : 18)));
+    sA = [weightGb, optGb, actGb, totalGb];
+    sB = [95, 95, 95, 95];
+    labels = ["Weights", "AdamW", "Activ", "Total GB"];
+    kpis = [
+      { l: "HBM / Chip", v: totalGb.toFixed(1) + " GB", c: fitsV5p ? "pass" : "fail" },
+      { l: "Est. MFU", v: mfu.toFixed(1) + "%", c: "primary" },
+      { l: "3D Mesh", v: `${dp}×${fsdp}×${tp}`, c: "primary" },
+      { l: "TPU v5p (95G)", v: fitsV5p ? "FITS" : "OOM", c: fitsV5p ? "pass" : "fail" }
+    ];
+    titleA = "HBM Breakdown (GB/chip)"; titleB = "TPU v5p 95GB Limit";
+    code = `# MaxText 3D Mesh Sharding Config (Task: ${task.slice(0, 68)}...)
+# python3 -m MaxText.train MaxText/configs/base.yml \\
+  model_name=llama3-${paramsB}b \\
+  ici_data_parallelism=${dp} \\
+  ici_fsdp_parallelism=${fsdp} \\
+  ici_tensor_parallelism=${tp} \\
+  remat_policy=minimal_with_context \\
+  attention=flash \\
+  per_device_batch_size=2
+
+# Per-Chip HBM Budget (${chips} chips):
+#   bf16 Weights : ${weightGb.toFixed(2)} GB
+#   AdamW States : ${optGb.toFixed(2)} GB
+#   Activations  : ${actGb.toFixed(2)} GB
+#   Total / Chip : ${totalGb.toFixed(2)} GB (${fitsV5p ? "FITS 95GB TPU v5p" : "EXCEEDS 95GB - increase FSDP"})
+#   Est. MFU     : ${mfu.toFixed(1)}%`;
+  }
+
+  document.getElementById("jaxKpiGrid").innerHTML = kpis.map(k =>
+    `<div class="kpi"><div class="kpi-label">${escapeHtml(k.l)}</div><div class="kpi-value ${k.c}">${escapeHtml(k.v)}</div></div>`
+  ).join("");
+  document.getElementById("jaxCodeOutput").textContent = code;
+  document.getElementById("jaxRunStatus").textContent = `Completed free in-browser ${JAX_MODULES[mod].name} compute`;
+  drawJaxChart(sA, sB, labels, titleA, titleB);
+}
+
+async function runJaxSandbox() {
+  runJaxFreeCompute();
+  const mode = document.getElementById("jaxExecMode").value;
+  if (mode !== "gemini") return;
+  const apiKey = document.getElementById("jaxGeminiKey").value.trim() || document.getElementById("geminiApiKey").value.trim();
+  if (!apiKey) {
+    alert("Please enter your Google Gemini API key (or switch to Free In-Browser Compute).");
+    return;
+  }
+  const mod = jaxState.module;
+  const task = document.getElementById("jaxTaskInput").value.trim();
+  const modelId = document.getElementById("jaxGeminiModel").value;
+  document.getElementById("jaxRunStatus").textContent = `Calling ${modelId} for ${JAX_MODULES[mod].name}...`;
+  document.getElementById("btnRunJax").disabled = true;
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const prompt = `You are a Principal Google AI Stack Engineer (JAX, Flax NNX, Tunix, MaxText).
+Module: ${JAX_MODULES[mod].name}
+Parameters: p1=${document.getElementById("jaxParam1").value}, p2=${document.getElementById("jaxParam2").value}, p3=${document.getElementById("jaxParam3").value}
+Enterprise Task: ${task}
+Provide:
+1) A concise, production-ready Python implementation using ${mod.toUpperCase()} idioms.
+2) Key sharding / gradient / reward failure modes to watch for in production.`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 700, temperature: 0.3 } })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "No response.";
+    document.getElementById("jaxCodeOutput").textContent = text;
+    document.getElementById("jaxRunStatus").textContent = `Live ${modelId} synthesis complete`;
+  } catch (err) {
+    document.getElementById("jaxRunStatus").textContent = `Gemini API error: ${err.message}`;
+  } finally {
+    document.getElementById("btnRunJax").disabled = false;
+  }
+}
+
+function copyJaxOutput() {
+  const txt = document.getElementById("jaxCodeOutput").textContent;
+  navigator.clipboard?.writeText(txt);
+  document.getElementById("jaxRunStatus").textContent = "Copied code/output to clipboard";
+}
+
 // ===================== INIT =====================
 function renderAllSurfaces() {
   renderControlTower();
@@ -2243,6 +2747,7 @@ document.getElementById("skillsMdEditor").value = DEFAULT_SKILLS_MD;
 validateSkillsMd();
 onRoleChange();
 loadPreset("pii");
+selectJaxModule("jax");
 renderAllSurfaces();
 </script>
 </body>
